@@ -1,0 +1,185 @@
+extends Control
+## Presents the campaign. Rules live in the managers; this scene only shows them.
+
+
+var _status: Label
+var _header: Label
+var _gold: Label
+var _food: Label
+var _supplies: Label
+var _reputation: Label
+var _content: VBoxContainer
+var _primary: Button
+var _save: Button
+var _load: Button
+var _refresh_queued: bool = false
+
+
+func _ready() -> void:
+	InnTheme.apply(self)
+	_build()
+	GameManager.state_changed.connect(_refresh)
+	InnManager.resources_changed.connect(_refresh_resources)
+	_refresh_now()
+
+
+func on_new_game() -> void:
+	GameManager.new_game()
+	_set_status("")
+
+
+func on_advance() -> void:
+	GameManager.advance()
+
+
+func on_assign(on: bool, character_id: String) -> void:
+	CharacterManager.set_assigned(character_id, on)
+	_refresh()
+
+
+func on_purchase(action_id: String) -> void:
+	InnManager.purchase(action_id)
+	_refresh()
+
+
+func on_event_choice(choice_id: String) -> void:
+	GameManager.choose_event(choice_id)
+
+
+func on_talk(character_id: String) -> void:
+	GameManager.open_dialogue(character_id)
+
+
+func on_dialogue_choice(choice_id: String) -> void:
+	GameManager.choose_dialogue(choice_id)
+
+
+func on_dismiss_dialogue() -> void:
+	GameManager.dismiss_dialogue()
+
+
+func on_save() -> void:
+	var error := SaveManager.save_game()
+	_set_status("The ledger is stored." if error == "" else error)
+
+
+func on_load() -> void:
+	var error := SaveManager.load_game()
+	_set_status("The ledger is restored." if error == "" else error)
+
+
+func _build() -> void:
+	var background := ColorRect.new()
+	background.color = Color("100e0c")
+	background.set_anchors_preset(Control.PRESET_FULL_RECT)
+	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(background)
+
+	var margin := MarginContainer.new()
+	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
+	margin.add_theme_constant_override("margin_left", 36)
+	margin.add_theme_constant_override("margin_right", 36)
+	margin.add_theme_constant_override("margin_top", 24)
+	margin.add_theme_constant_override("margin_bottom", 20)
+	add_child(margin)
+
+	var root := InnTheme.vbox(14)
+	margin.add_child(root)
+
+	var header := HBoxContainer.new()
+	header.add_theme_constant_override("separation", 16)
+	_header = InnTheme.label("", 28, InnTheme.CREAM)
+	_header.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(_header)
+	var mark := InnTheme.label("Prototype", 14, InnTheme.BURGUNDY)
+	mark.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	mark.size_flags_horizontal = Control.SIZE_SHRINK_END
+	header.add_child(mark)
+	root.add_child(header)
+
+	var resources := HBoxContainer.new()
+	resources.add_theme_constant_override("separation", 8)
+	_gold = _pill(resources)
+	_food = _pill(resources)
+	_supplies = _pill(resources)
+	_reputation = _pill(resources)
+	root.add_child(resources)
+
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	root.add_child(scroll)
+
+	_content = InnTheme.vbox(14)
+	scroll.add_child(_content)
+
+	var footer := HBoxContainer.new()
+	footer.add_theme_constant_override("separation", 8)
+	_save = InnTheme.button("Save", false)
+	_save.custom_minimum_size = Vector2(120, 46)
+	_save.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_save.pressed.connect(on_save)
+	footer.add_child(_save)
+	_load = InnTheme.button("Load", false)
+	_load.custom_minimum_size = Vector2(120, 46)
+	_load.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_load.pressed.connect(on_load)
+	footer.add_child(_load)
+	_status = InnTheme.label("", 15, InnTheme.MUTED)
+	_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_status.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	footer.add_child(_status)
+	_primary = InnTheme.button("Continue", false)
+	_primary.custom_minimum_size = Vector2(320, 46)
+	_primary.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_primary.pressed.connect(on_advance)
+	footer.add_child(_primary)
+	root.add_child(footer)
+
+
+func _pill(parent: HBoxContainer) -> Label:
+	var panel := PanelContainer.new()
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	panel.add_theme_stylebox_override("panel", InnTheme.box(Color("1c1815"), Color("3d342e"), 4, 10))
+	var text := InnTheme.label("", 16, InnTheme.CREAM)
+	text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	panel.add_child(text)
+	parent.add_child(panel)
+	return text
+
+
+func _refresh() -> void:
+	if _refresh_queued:
+		return
+	_refresh_queued = true
+	call_deferred("_refresh_now")
+
+
+func _refresh_now() -> void:
+	_refresh_queued = false
+	UIManager.show(GameManager.phase_name())
+	_header.text = GameManager.header_status()
+	_refresh_resources()
+	for child in _content.get_children():
+		child.queue_free()
+	PhaseView.render(self, _content)
+	var show_primary := GameManager.phase != GameManager.Phase.TITLE and GameManager.active_dialogue.is_empty()
+	_primary.visible = show_primary
+	_primary.disabled = not GameManager.can_advance()
+	_primary.text = GameManager.primary_action_label()
+	_save.disabled = GameManager.phase == GameManager.Phase.TITLE
+	_load.disabled = not SaveManager.has_save()
+
+
+func _refresh_resources() -> void:
+	if _gold == null:
+		return
+	_gold.text = "Gold  %d" % InnManager.gold
+	_food.text = "Food  %d" % InnManager.food
+	_supplies.text = "Supplies  %d" % InnManager.supplies
+	_reputation.text = "%s  %d" % [InnManager.reputation_label(), InnManager.reputation]
+
+
+func _set_status(text: String) -> void:
+	_status.text = text

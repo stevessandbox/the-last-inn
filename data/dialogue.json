@@ -1,0 +1,418 @@
+{
+  "dialogues": {
+    "seren": [
+      {
+        "id": "seren_watch",
+        "priority": 1,
+        "once": true,
+        "conditions": { "min_day": 1 },
+        "lines": [
+          "Seren stands where the yard light fails. Rain beads on the sword she has not drawn since she arrived.",
+          "\"If something comes out of the trees, it will come after the guests are asleep. I will be awake. That is the arrangement I am offering.\""
+        ],
+        "choices": [
+          {
+            "id": "safer",
+            "label": "The inn is safer with you here.",
+            "effects": [
+              { "type": "trust", "character": "seren", "amount": 4 },
+              { "type": "loyalty", "character": "seren", "amount": 3 }
+            ]
+          },
+          {
+            "id": "not_alone",
+            "label": "You do not have to carry the watch alone.",
+            "effects": [
+              { "type": "affection", "character": "seren", "amount": 5 },
+              { "type": "trust", "character": "seren", "amount": 2 }
+            ]
+          },
+          {
+            "id": "distance",
+            "label": "Keep your distance from the guests.",
+            "effects": [
+              { "type": "trust", "character": "seren", "amount": -2 },
+              { "type": "affection", "character": "seren", "amount": -2 }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "seren_corner",
+        "priority": 2,
+        "once": true,
+        "conditions": { "min_day": 2 },
+        "lines": [
+          "She will not sit with her back to the door. The corner bench is empty, and she has been standing since noon.",
+          "\"Sitting is how people are found. I prefer to do the finding.\""
+        ],
+        "choices": [
+          {
+            "id": "corner",
+            "label": "Then take the corner. The door stays in front of you.",
+            "effects": [
+              { "type": "trust", "character": "seren", "amount": 4 },
+              { "type": "affection", "character": "seren", "amount": 3 }
+            ]
+          },
+          {
+            "id": "eat",
+            "label": "Eat first. The yard will survive a bowl of stew.",
+            "effects": [
+              { "type": "affection", "character": "seren", "amount": 4 },
+              { "type": "loyalty", "character": "seren", "amount": 2 }
+            ]
+          },
+          {
+            "id": "as_you_are",
+            "label": "Stand, then. I will not ask you to be less than careful.",
+            "effects": [
+              { "type": "trust", "character": "seren", "amount": 5 },
+              { "type": "loyalty", "character": "seren", "amount": 2 }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "seren_past",
+        "priority": 3,
+        "once": true,
+        "conditions": { "min_day": 4, "min_stats": { "trust": 10 } },
+        "lines": [
+          "The common room has thinned. Seren speaks to the fire, not to you, which is how she tells the truth.",
+          "\"I was ordered to burn a village that had already surrendered. I refused. They took the cloak, the name, and the pension, and they were right that I would not wear them after that. They were wrong about what the order was worth.\""
+        ],
+        "choices": [
+          {
+            "id": "honour",
+            "label": "They had no right to what you still call duty.",
+            "effects": [
+              { "type": "affection", "character": "seren", "amount": 6 },
+              { "type": "trust", "character": "seren", "amount": 4 },
+              { "type": "quest", "character": "seren", "amount": 1 }
+            ]
+          },
+          {
+            "id": "sit",
+            "label": "Say nothing. Sit with her until the fire settles.",
+            "effects": [
+              { "type": "affection", "character": "seren", "amount": 4 },
+              { "type": "trust", "character": "seren", "amount": 5 },
+              { "type": "loyalty", "character": "seren", "amount": 2 }
+            ]
+          },
+          {
+            "id": "desertion",
+            "label": "Refusal is still desertion, whatever the order was.",
+            "effects": [
+              { "type": "trust", "character": "seren", "amount": -8 },
+              { "type": "loyalty", "character": "seren", "amount": -6 },
+              { "type": "affection", "character": "seren", "amount": -4 }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "seren_quiet",
+        "priority": -1,
+        "once": false,
+        "lines": [
+          "Seren nods. The conversation ends where her duty begins."
+        ],
+        "choices": []
+      }
+    ],
+    "mirelle": [
+      {
+        "id": "mirelle_chalk",
+        "priority": 1,
+        "once": true,
+        "conditions": { "min_day": 1 },
+        "lines": [
+          "Mirelle has the ledger open beside a stick of chalk she did not buy from you.",
+          "\"Your predecessor purchased salt, nails, and a quantity of chalk no kitchen needs. Chalk is for circles, or for hiding the marks circles leave. I would like to know which. The cellar is the honest place to start.\""
+        ],
+        "choices": [
+          {
+            "id": "permit",
+            "label": "Study it. Quietly, and tell me what you find.",
+            "effects": [
+              { "type": "trust", "character": "mirelle", "amount": 4 },
+              { "type": "affection", "character": "mirelle", "amount": 2 },
+              { "type": "quest", "character": "mirelle", "amount": 1 },
+              { "type": "flag", "id": "allow_cellar", "value": true }
+            ]
+          },
+          {
+            "id": "refuse",
+            "label": "Leave the cellar alone.",
+            "effects": [
+              { "type": "trust", "character": "mirelle", "amount": -2 },
+              { "type": "loyalty", "character": "mirelle", "amount": 1 }
+            ]
+          },
+          {
+            "id": "ask",
+            "label": "Tell me what you expect to find before you go down.",
+            "effects": [
+              { "type": "trust", "character": "mirelle", "amount": 5 },
+              { "type": "affection", "character": "mirelle", "amount": 2 }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "mirelle_predecessor",
+        "priority": 2,
+        "once": true,
+        "conditions": { "min_day": 2 },
+        "lines": [
+          "She turns a page of the old ledger with two fingers, as if the paper might be sharp.",
+          "\"The keeper before you stopped writing names in the last month. Only sums. People become easier to lose when they are only sums. I do not think the silence was illiteracy.\""
+        ],
+        "choices": [
+          {
+            "id": "names",
+            "label": "Then we start writing names again.",
+            "effects": [
+              { "type": "trust", "character": "mirelle", "amount": 3 },
+              { "type": "affection", "character": "mirelle", "amount": 4 },
+              { "type": "loyalty", "character": "mirelle", "amount": 2 }
+            ]
+          },
+          {
+            "id": "sums",
+            "label": "Sums keep an inn open. Names are a luxury.",
+            "effects": [
+              { "type": "trust", "character": "mirelle", "amount": -3 },
+              { "type": "loyalty", "character": "mirelle", "amount": -2 }
+            ]
+          },
+          {
+            "id": "who",
+            "label": "Whose names do you think were removed?",
+            "effects": [
+              { "type": "trust", "character": "mirelle", "amount": 5 },
+              { "type": "quest", "character": "mirelle", "amount": 1 }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "mirelle_invoice",
+        "priority": 4,
+        "once": true,
+        "conditions": { "min_day": 4, "required_flags": ["allow_cellar"] },
+        "lines": [
+          "Chalk dusts her cuff. She sets a rubbing on the bar, careful not to smear it.",
+          "\"There is a name cut into the foundation. Not a prayer. An invoice. Someone was paid to forget this place, and the mason was proud enough to sign the work. I can follow the name, or I can plaster over it and we can pretend the house is only a house.\""
+        ],
+        "choices": [
+          {
+            "id": "follow",
+            "label": "Follow the name.",
+            "effects": [
+              { "type": "quest", "character": "mirelle", "amount": 1 },
+              { "type": "trust", "character": "mirelle", "amount": 4 },
+              { "type": "affection", "character": "mirelle", "amount": 3 },
+              { "type": "flag", "id": "followed_the_name", "value": true }
+            ]
+          },
+          {
+            "id": "bury",
+            "label": "Some debts should stay in the foundation.",
+            "effects": [
+              { "type": "loyalty", "character": "mirelle", "amount": 3 },
+              { "type": "trust", "character": "mirelle", "amount": -2 },
+              { "type": "affection", "character": "mirelle", "amount": 2 },
+              { "type": "flag", "id": "buried_the_name", "value": true }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "mirelle_anyway",
+        "priority": 4,
+        "once": true,
+        "conditions": { "min_day": 4, "forbidden_flags": ["allow_cellar"] },
+        "lines": [
+          "Mirelle waits until the room is loud before she speaks, and even then her voice is almost private.",
+          "\"I looked anyway. You told me not to. I am telling you plainly, which is the only apology I am good at. The foundation is signed like a bill of sale. This inn was paid to be forgotten.\""
+        ],
+        "choices": [
+          {
+            "id": "angry_listen",
+            "label": "You disobeyed me. Tell me the rest anyway.",
+            "effects": [
+              { "type": "trust", "character": "mirelle", "amount": 2 },
+              { "type": "loyalty", "character": "mirelle", "amount": -2 },
+              { "type": "quest", "character": "mirelle", "amount": 1 },
+              { "type": "flag", "id": "heard_the_name", "value": true }
+            ]
+          },
+          {
+            "id": "send_her_out",
+            "label": "Then you can pack. I meant what I said.",
+            "effects": [
+              { "type": "trust", "character": "mirelle", "amount": -6 },
+              { "type": "loyalty", "character": "mirelle", "amount": -6 },
+              { "type": "affection", "character": "mirelle", "amount": -4 },
+              { "type": "flag", "id": "rebuked_mirelle", "value": true }
+            ]
+          },
+          {
+            "id": "forgiveness",
+            "label": "I am angry. I still want the truth. Do not lie to me again.",
+            "effects": [
+              { "type": "trust", "character": "mirelle", "amount": 5 },
+              { "type": "affection", "character": "mirelle", "amount": 3 },
+              { "type": "quest", "character": "mirelle", "amount": 1 },
+              { "type": "flag", "id": "heard_the_name", "value": true }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "mirelle_quiet",
+        "priority": -1,
+        "once": false,
+        "lines": [
+          "Mirelle is already writing. She lifts two fingers in a greeting that is also a request to be left alone."
+        ],
+        "choices": []
+      }
+    ],
+    "vesper": [
+      {
+        "id": "vesper_factor",
+        "priority": 1,
+        "once": true,
+        "conditions": { "min_day": 1 },
+        "lines": [
+          "Vesper turns a coin across her knuckles and watches the door as if it might make her an offer.",
+          "\"Your factor cheats you with a smile. I cheat people who can afford it. Usually. I can bring grain in under his price. He will notice, and he will tell the villages you are difficult.\""
+        ],
+        "choices": [
+          {
+            "id": "her_terms",
+            "label": "Do it. I would rather be difficult than hungry.",
+            "effects": [
+              { "type": "affection", "character": "vesper", "amount": 3 },
+              { "type": "loyalty", "character": "vesper", "amount": 2 },
+              { "type": "trust", "character": "vesper", "amount": 1 },
+              { "type": "flag", "id": "vesper_terms", "value": true }
+            ]
+          },
+          {
+            "id": "honest_trade",
+            "label": "We trade honestly, even when it costs.",
+            "effects": [
+              { "type": "trust", "character": "vesper", "amount": 6 },
+              { "type": "loyalty", "character": "vesper", "amount": 3 },
+              { "type": "affection", "character": "vesper", "amount": 1 }
+            ]
+          },
+          {
+            "id": "hiding",
+            "label": "I want to know what you are not saying.",
+            "effects": [
+              { "type": "trust", "character": "vesper", "amount": -2 },
+              { "type": "affection", "character": "vesper", "amount": 2 }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "vesper_spoons",
+        "priority": 2,
+        "once": true,
+        "conditions": { "min_day": 2 },
+        "lines": [
+          "She has the spoons in a row on a cloth. It looks like theft until you see she is counting them against the drawer.",
+          "\"You are short two. I didn't take them. I checked because someone will, and I like to know the room before they do. You can call that a kindness or a method. Both are accurate.\""
+        ],
+        "choices": [
+          {
+            "id": "thank",
+            "label": "Thank you. Tell me if anything else is missing.",
+            "effects": [
+              { "type": "trust", "character": "vesper", "amount": 4 },
+              { "type": "loyalty", "character": "vesper", "amount": 3 },
+              { "type": "affection", "character": "vesper", "amount": 2 }
+            ]
+          },
+          {
+            "id": "stop",
+            "label": "Stop inventorying my house.",
+            "effects": [
+              { "type": "trust", "character": "vesper", "amount": -3 },
+              { "type": "affection", "character": "vesper", "amount": -2 }
+            ]
+          },
+          {
+            "id": "hire_the_habit",
+            "label": "Then keep doing it. I will pay the habit, not a performance.",
+            "effects": [
+              { "type": "gold", "amount": -3 },
+              { "type": "loyalty", "character": "vesper", "amount": 4 },
+              { "type": "trust", "character": "vesper", "amount": 2 }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "vesper_stay",
+        "priority": 3,
+        "once": true,
+        "conditions": { "min_day": 4, "min_stats": { "trust": 6 } },
+        "lines": [
+          "Her pack is by the door and not yet on her shoulder. She keeps looking at it as if it might decide for her.",
+          "\"I was going to leave before the roads closed. Places that need me have a habit of sinking, and I have a habit of being elsewhere when they do. I have not left. That is as close as I come to a confession.\""
+        ],
+        "choices": [
+          {
+            "id": "stay",
+            "label": "Stay through the week. Not as a bargain. As yourself.",
+            "effects": [
+              { "type": "loyalty", "character": "vesper", "amount": 6 },
+              { "type": "affection", "character": "vesper", "amount": 5 },
+              { "type": "trust", "character": "vesper", "amount": 3 },
+              { "type": "quest", "character": "vesper", "amount": 1 },
+              { "type": "flag", "id": "asked_vesper_to_stay", "value": true }
+            ]
+          },
+          {
+            "id": "free",
+            "label": "Leave if you must. I will not hold a person like a debt.",
+            "effects": [
+              { "type": "trust", "character": "vesper", "amount": 5 },
+              { "type": "loyalty", "character": "vesper", "amount": -2 },
+              { "type": "affection", "character": "vesper", "amount": 3 },
+              { "type": "flag", "id": "released_vesper", "value": true }
+            ]
+          },
+          {
+            "id": "pay",
+            "label": "I will pay you to stay.",
+            "effects": [
+              { "type": "gold", "amount": -8 },
+              { "type": "loyalty", "character": "vesper", "amount": 1 },
+              { "type": "affection", "character": "vesper", "amount": -4 },
+              { "type": "trust", "character": "vesper", "amount": -3 },
+              { "type": "flag", "id": "bought_vespers_stay", "value": true }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "vesper_quiet",
+        "priority": -1,
+        "once": false,
+        "lines": [
+          "Vesper smiles as if she has already won a game you did not know you were playing, and she lets the moment pass."
+        ],
+        "choices": []
+      }
+    ]
+  }
+}

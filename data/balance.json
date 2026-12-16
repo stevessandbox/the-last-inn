@@ -1,0 +1,45 @@
+{
+  "campaign_days": 7,
+  "starting": {
+    "gold": 46,
+    "food": 8,
+    "supplies": 5,
+    "reputation": 28
+  },
+  "caps": {
+    "food": 20,
+    "supplies": 12,
+    "reputation": 100,
+    "relationship": 100
+  },
+  "daily": {
+    "food_upkeep": 3,
+    "wages": 6,
+    "base_income": 12,
+    "shortage_reputation": -8,
+    "unpaid_reputation": -5,
+    "decay_reputation": -2,
+    "mirelle_reputation": 2,
+    "security_loss": 8,
+    "security_chance_percent": 40,
+    "vesper_discount_percent": 25
+  },
+  "actions": {
+    "food_crate": {
+      "label": "Buy a crate of food",
+      "cost": { "gold": 6 },
+      "gain": { "food": 4 }
+    },
+    "supply_bundle": {
+      "label": "Buy a bundle of supplies",
+      "cost": { "gold": 7 },
+      "gain": { "supplies": 3 }
+    },
+    "repair": {
+      "label": "Arrange repairs",
+      "cost": { "supplies": 2 },
+      "gain": { "reputation": 3 },
+      "once": "repaired"
+    }
+  }
+}

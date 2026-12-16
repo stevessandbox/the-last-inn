@@ -1,0 +1,18 @@
+# Godot
+.godot/
+*.translation
+.import/
+
+# Export output
+export.cfg
+export_presets.cfg
+build/
+*.apk
+*.aab
+
+# OS and editor
+.DS_Store
+Thumbs.db
+*.tmp
+.vs/
+.vscode/

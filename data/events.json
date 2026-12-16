@@ -1,0 +1,248 @@
+{
+  "events": [
+    {
+      "id": "wanted_traveller",
+      "title": "The Wanted Traveller",
+      "phase": "evening",
+      "once": true,
+      "conditions": { "min_day": 1 },
+      "text": "Rain drives a man under the eaves. His cloak is good and his hands are not. Vesper goes still.\n\n\"That is Calder Venn. The magistrate wants him for a burned tollhouse. Whether he burned it is a separate question, and the magistrate is not paying for the distinction.\"",
+      "choices": [
+        {
+          "id": "turn_away",
+          "label": "Turn him away. The inn cannot afford the magistrate's attention.",
+          "effects": [
+            { "type": "reputation", "amount": 6 },
+            { "type": "trust", "character": "seren", "amount": 4 },
+            { "type": "loyalty", "character": "seren", "amount": 2 },
+            { "type": "trust", "character": "vesper", "amount": -6 },
+            { "type": "flag", "id": "turned_away_wanted", "value": true }
+          ]
+        },
+        {
+          "id": "shelter",
+          "label": "Offer him a meal and a bed, and ask no public questions.",
+          "effects": [
+            { "type": "gold", "amount": -4 },
+            { "type": "reputation", "amount": -8 },
+            { "type": "trust", "character": "vesper", "amount": 6 },
+            { "type": "loyalty", "character": "vesper", "amount": 4 },
+            { "type": "trust", "character": "seren", "amount": -3 },
+            { "type": "trust", "character": "mirelle", "amount": 3 },
+            { "type": "flag", "id": "sheltered_wanted", "value": true }
+          ]
+        },
+        {
+          "id": "sell",
+          "label": "Sell his name to the magistrate's rider.",
+          "effects": [
+            { "type": "gold", "amount": 15 },
+            { "type": "reputation", "amount": -10 },
+            { "type": "trust", "character": "vesper", "amount": -8 },
+            { "type": "loyalty", "character": "vesper", "amount": -10 },
+            { "type": "affection", "character": "vesper", "amount": -4 },
+            { "type": "trust", "character": "seren", "amount": -6 },
+            { "type": "affection", "character": "seren", "amount": -4 },
+            { "type": "flag", "id": "sold_wanted", "value": true }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "leaking_roof",
+      "title": "The West Beam",
+      "phase": "afternoon",
+      "once": true,
+      "conditions": { "min_day": 2 },
+      "text": "Water finds the west beam and taps, patient as a creditor. Supplies can hold it. So can neglect, for a while, if you enjoy the sound of a house giving up.",
+      "choices": [
+        {
+          "id": "repair_now",
+          "label": "Spend supplies and brace the beam today.",
+          "effects": [
+            { "type": "supplies", "amount": -2 },
+            { "type": "reputation", "amount": 3 },
+            { "type": "repair" },
+            { "type": "flag", "id": "roof_repaired", "value": true }
+          ]
+        },
+        {
+          "id": "leave_it",
+          "label": "Leave it. Guests have endured worse than a drip.",
+          "effects": [
+            { "type": "reputation", "amount": -3 },
+            { "type": "trust", "character": "seren", "amount": -2 },
+            { "type": "flag", "id": "roof_ignored", "value": true }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cut_grain",
+      "title": "Cut Grain",
+      "phase": "afternoon",
+      "once": true,
+      "conditions": { "min_day": 3 },
+      "text": "A driver offers damp grain at an insulting price, and a second price if you do not ask where the sacks were cut. Vesper inspects a knot and says nothing, which is her way of saying she already knows.",
+      "choices": [
+        {
+          "id": "honest",
+          "label": "Pay the honest price.",
+          "effects": [
+            { "type": "gold", "amount": -8 },
+            { "type": "food", "amount": 5 },
+            { "type": "trust", "character": "seren", "amount": 3 },
+            { "type": "trust", "character": "vesper", "amount": 2 }
+          ]
+        },
+        {
+          "id": "cut",
+          "label": "Buy the cut sacks and keep the saving.",
+          "effects": [
+            { "type": "gold", "amount": -4 },
+            { "type": "food", "amount": 5 },
+            { "type": "reputation", "amount": -5 },
+            { "type": "trust", "character": "vesper", "amount": 3 },
+            { "type": "trust", "character": "seren", "amount": -3 },
+            { "type": "flag", "id": "bought_cut_grain", "value": true }
+          ]
+        },
+        {
+          "id": "refuse",
+          "label": "Send the driver away.",
+          "effects": [
+            { "type": "trust", "character": "seren", "amount": 1 },
+            { "type": "loyalty", "character": "vesper", "amount": -1 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lights_on_the_road",
+      "title": "Lights on the North Road",
+      "phase": "evening",
+      "once": true,
+      "conditions": { "min_day": 4 },
+      "text": "Guests swear they saw lanterns moving against the wind, north of the milestone. Nobody agrees how many. The common room would like a story that lets them sleep.",
+      "text_if": [
+        {
+          "flag": "mirelle_notes",
+          "text": "Guests saw lanterns north of the milestone. Mirelle's notes are already on the bar: the lights blink in a count of three, then go dark. That is a signal, not a haunting. She waits to see whether you will treat it as one."
+        }
+      ],
+      "choices": [
+        {
+          "id": "bar",
+          "label": "Bar the doors and let the road keep its secrets.",
+          "effects": [
+            { "type": "reputation", "amount": 2 },
+            { "type": "trust", "character": "seren", "amount": 3 },
+            { "type": "loyalty", "character": "seren", "amount": 2 }
+          ]
+        },
+        {
+          "id": "record",
+          "label": "Have the pattern recorded from the gallery, and do not interfere.",
+          "effects": [
+            { "type": "trust", "character": "mirelle", "amount": 4 },
+            { "type": "quest", "character": "mirelle", "amount": 1 },
+            { "type": "affection", "character": "mirelle", "amount": 2 },
+            { "type": "flag", "id": "lights_recorded", "value": true }
+          ]
+        },
+        {
+          "id": "broker",
+          "label": "Pay Vesper to learn who carries the lanterns.",
+          "effects": [
+            { "type": "gold", "amount": -3 },
+            { "type": "trust", "character": "vesper", "amount": 4 },
+            { "type": "loyalty", "character": "vesper", "amount": 2 },
+            { "type": "flag", "id": "lights_brokered", "value": true }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_banner",
+      "title": "The Banner",
+      "phase": "evening",
+      "once": true,
+      "conditions": { "min_day": 5 },
+      "text": "A mercenary spits into the rushes when he sees Seren. \"The king's leash used to be around that throat.\" The room listens for whether the inn will agree.",
+      "choices": [
+        {
+          "id": "stand",
+          "label": "Stand beside her and tell him to drink or leave.",
+          "effects": [
+            { "type": "affection", "character": "seren", "amount": 6 },
+            { "type": "trust", "character": "seren", "amount": 5 },
+            { "type": "loyalty", "character": "seren", "amount": 4 },
+            { "type": "quest", "character": "seren", "amount": 1 },
+            { "type": "reputation", "amount": -2 },
+            { "type": "flag", "id": "stood_with_seren", "value": true }
+          ]
+        },
+        {
+          "id": "dismiss",
+          "label": "Ask Seren to leave the common room until he is gone.",
+          "effects": [
+            { "type": "trust", "character": "seren", "amount": -8 },
+            { "type": "affection", "character": "seren", "amount": -6 },
+            { "type": "loyalty", "character": "seren", "amount": -5 },
+            { "type": "reputation", "amount": 2 },
+            { "type": "flag", "id": "sent_seren_out", "value": true }
+          ]
+        },
+        {
+          "id": "pour",
+          "label": "Laugh it off and pour a round, as if the leash were a joke.",
+          "effects": [
+            { "type": "reputation", "amount": 3 },
+            { "type": "trust", "character": "seren", "amount": -3 },
+            { "type": "affection", "character": "vesper", "amount": 2 },
+            { "type": "flag", "id": "laughed_off_banner", "value": true }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_road_closes",
+      "title": "The Road Closes",
+      "phase": "evening",
+      "once": true,
+      "conditions": { "min_day": 6 },
+      "text": "Fog thickens until the milestone disappears. Anyone who leaves tonight may not find the way back before morning. The house looks at you, because the house has learned to do that.",
+      "choices": [
+        {
+          "id": "ask_stay",
+          "label": "Ask everyone to stay, and feed the extra mouths.",
+          "effects": [
+            { "type": "food", "amount": -1 },
+            { "type": "loyalty_all", "amount": 3 },
+            { "type": "affection_all", "amount": 2 },
+            { "type": "flag", "id": "asked_them_to_stay", "value": true }
+          ]
+        },
+        {
+          "id": "their_choice",
+          "label": "Let each of them choose, and do not bargain for it.",
+          "effects": [
+            { "type": "trust_all", "amount": 3 },
+            { "type": "flag", "id": "left_the_choice", "value": true }
+          ]
+        },
+        {
+          "id": "send_vesper",
+          "label": "Send Vesper into the fog for news anyway.",
+          "effects": [
+            { "type": "gold", "amount": 4 },
+            { "type": "loyalty", "character": "vesper", "amount": -4 },
+            { "type": "trust", "character": "vesper", "amount": -2 },
+            { "type": "reputation", "amount": -2 },
+            { "type": "flag", "id": "sent_vesper_out", "value": true }
+          ]
+        }
+      ]
+    }
+  ]
+}
