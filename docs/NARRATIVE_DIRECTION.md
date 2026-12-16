@@ -19,7 +19,22 @@ The inn becomes a temporary sanctuary for people who, for different reasons, hav
 
 The player is not the owner or heir of the inn. They are a traveller and participant in the community that gradually develops there.
 
+The innkeeper offers lodging in exchange for help. The protagonist is not a guest who only waits out the weather. Useful work and trust make them part of the household. The innkeeper remains responsible for finances, provisions, repairs, and the running of the inn. The protagonist assists, and can be trusted with more, without ever taking over his books. Their experience on the road remains useful when a task or an event calls for it.
+
 The player's original adventuring party remains an ongoing narrative motivation. Finding them provides a personal objective and creates an eventual question: when the storm finally clears, will the player actually want to leave?
+
+## The shape of a day
+
+The day keeps four periods. These are the intended uses. A scene may break the pattern when the story needs it.
+
+| Period | Intended use |
+|---|---|
+| Morning | Waking, breakfast, and the start of the day. Quiet conversations. Preparing, or helping with the morning routine. |
+| Afternoon | The main stretch of activity: work for the inn, gathering, exploration, errands, and time with people who are available. |
+| Evening | Coming back inside. Shared meals, the common room, relationship scenes, and significant story events. |
+| Night | Occasional, and only when being awake late matters. An unusual encounter, an intimate conversation, insomnia, a noise, or a supernatural occurrence. Rare enough to stay meaningful. |
+
+People need not appear in every period. Some moments start because the hour and the conditions have arrived. Others wait until the protagonist chooses them. Not every period asks for a decision. How this sits on the prototype clock is in [TECHNICAL_DESIGN_PROPOSAL.md](TECHNICAL_DESIGN_PROPOSAL.md). The activities, pressures, and slot count in that file are recommendations, not this direction.
 
 # 2. Core Narrative Identity
 

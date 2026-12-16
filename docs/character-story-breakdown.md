@@ -1,6 +1,6 @@
 # Character and story arc breakdown
 
-> Audit of the Milestone 1 prototype. It is not approved canon. [NARRATIVE_DIRECTION.md](NARRATIVE_DIRECTION.md) replaces the heir premise and redefines Seren, Mirelle, and Vesper. This file remains the map of what the current JSON and epilogue actually do. The migration is in [MIGRATION_PLAN.md](MIGRATION_PLAN.md).
+> Audit of the Milestone 1 prototype. It is not approved canon. [NARRATIVE_DIRECTION.md](NARRATIVE_DIRECTION.md) replaces the heir premise and redefines Seren, Mirelle, and Vesper. The four-period day and the helper role are approved there and in [decisions.md](decisions.md). This file remains the map of what the current JSON and epilogue actually do. The migration is in [MIGRATION_PLAN.md](MIGRATION_PLAN.md). The clock recommendation is in [TECHNICAL_DESIGN_PROPOSAL.md](TECHNICAL_DESIGN_PROPOSAL.md).
 
 Reading guide for the prototype week. This document does not add plot. It sorts what is already written into four layers:
 

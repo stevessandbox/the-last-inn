@@ -8,15 +8,15 @@
 **Platform:** Windows PC
 **Genre:** Dark Fantasy · Management · Romance Visual Novel
 
-[NARRATIVE_DIRECTION.md](NARRATIVE_DIRECTION.md) supersedes the heir-and-manager premise in this document, including who Seren, Mirelle, and Vesper are. The sections below are kept as the 0.1 record. Where they describe the player inheriting the inn, running it, or the original character histories, follow the narrative direction instead.
+[NARRATIVE_DIRECTION.md](NARRATIVE_DIRECTION.md) is the approved premise, cast, and daily rhythm. The protagonist helps the innkeeper and does not own the inn. The day remains morning, afternoon, evening, and night. Sections below that still describe an heir, the original character histories, or a nightly business close are the 0.1 prototype. They are kept on purpose.
 
-Technical notes and open questions live in [decisions.md](decisions.md). What to keep, replace, or decide next is in [MIGRATION_PLAN.md](MIGRATION_PLAN.md).
+Approved decisions are listed in [decisions.md](decisions.md). The recommended way to reuse the existing clock is [TECHNICAL_DESIGN_PROPOSAL.md](TECHNICAL_DESIGN_PROPOSAL.md). What to keep or replace in the build is [MIGRATION_PLAN.md](MIGRATION_PLAN.md).
 
 ---
 
 ## 1. Game Overview
 
-> Superseded as the game's premise. The player is a stranded adventurer and a guest, as defined in [NARRATIVE_DIRECTION.md](NARRATIVE_DIRECTION.md). The paragraph below is the 0.1 concept.
+> Prototype premise, superseded. The current role is in [NARRATIVE_DIRECTION.md](NARRATIVE_DIRECTION.md): a stranded adventurer who earns a place by helping the innkeeper. The paragraph below is the 0.1 concept.
 
 The Last Inn is a dark fantasy management and romance visual novel set in a dangerous frontier.
 
@@ -147,7 +147,9 @@ All three character concepts are provisional and subject to development.
 
 ## 5. Core Gameplay Loop
 
-The game uses a daily progression structure.
+> Prototype loop. The approved periods have the same names and a different purpose: morning is the start of the day, afternoon is the main activity, evening is the shared return, and night is rare. See [NARRATIVE_DIRECTION.md](NARRATIVE_DIRECTION.md). The innkeeper, not the player, owns the books. Light help-with-the-house play is approved in kind. The old purchases, wages, and staff assignments below are not.
+
+The 0.1 build uses a daily progression structure.
 
 ### Morning — Planning
 

@@ -22,8 +22,28 @@ Labels used below:
 - The innkeeper remains responsible for finances, provisions, repairs, and operations. The protagonist assists, and greater responsibility is earned. They do not control the economy.
 - Helping the inn, going outside when the weather allows, and spending time with people compete for the same time.
 - Wilderness experience and familiarity with danger can matter in events.
+- Each day keeps four periods: morning, afternoon, evening, and night. Their intended uses are below. They are not rigid. A scene belongs in the period where it makes sense.
 - Personal histories and the storm's explanation wait for a collaborative pass. Do not invent them in systems or scenes.
 - The current prototype remains in the project as the reference build.
+
+### Intended use of each period
+
+| Period | Intended use |
+|---|---|
+| Morning | Waking, breakfast, the start of the day. Quiet conversations. Preparing, or helping with morning routines. |
+| Afternoon | The main stretch of activity: inn work, gathering, exploration, personal errands, and time with people who are available. |
+| Evening | Coming back in. Shared meals, the common room, relationship scenes, and significant story events. |
+| Night | Occasional. Used when being awake late matters: an unusual encounter, an intimate conversation, insomnia, a noise, a supernatural occurrence. Rare enough to stay meaningful. |
+
+Also approved as principles, not as a slot count or a formula:
+
+- An activity or conversation is tied to a period.
+- A person need not be present in every period. Routines and circumstances can decide when they are met.
+- Some events start on their own when their conditions are true. Others wait for the player to choose them.
+- A period does not have to demand a decision, and it does not have to spend an activity.
+- Some scenes exist only at one time of day.
+- A story event can interrupt or reshape the ordinary routine.
+- The passing day is the pace for relationships, personal stories, and the mystery.
 
 The kinds of help to draw from, as named for this direction:
 
@@ -46,7 +66,7 @@ The prototype already separates rules from the screen. These are the pieces a la
 
 | Piece | What it does now |
 |---|---|
-| `GameManager` | Title, morning, afternoon, evening, night, epilogue. One event can block the clock. Flags and seen scenes are saved. |
+| `GameManager` | Title, then morning, afternoon, evening, and night, in that order, every day, then an epilogue. Leaving evening always resolves the ledger and enters night. One unresolved event blocks leaving afternoon or evening. Morning and night never select an event. Flags and seen scenes are saved. |
 | `InnManager` | The player's gold, food, supplies, and reputation. Purchases, a nightly ledger, Seren's watch, Mirelle's notes, Vesper's prices. |
 | `CharacterManager` | Three people, four stats, and a job flag that removes them from evening talk. Vesper's lock is special-cased. |
 | `EventManager` / `DialogueManager` | JSON scenes chosen by day, phase, flags, and stats. One shared effect list. |
@@ -76,12 +96,35 @@ flowchart TD
 
 ---
 
+## What the four periods do today
+
+**Existing.** `GameManager.advance` is a fixed walk. Nothing here is a proposal.
+
+```mermaid
+flowchart LR
+  morning[Morning] --> afternoon[Afternoon]
+  afternoon --> evening[Evening]
+  evening --> night[Night]
+  night --> morning
+```
+
+| Period | What the prototype actually does |
+|---|---|
+| Morning | Shows the stores, yesterday's report if any, and the household. One button, "Open the doors." No event is selected. No conversation is required. |
+| Afternoon | Purchases, repairs, and assigning Seren, Mirelle, or Vesper. An afternoon event, if one is waiting, must be answered before the clock moves. Leaving the phase runs `_commit_afternoon`, which only sets `mirelle_notes` when Mirelle was assigned. |
+| Evening | Talks with anyone not assigned a job. An evening event must be answered. The button is "End the night's business." Choosing it calls `resolve_night` before the night screen appears. |
+| Night | Always happens. It shows the ledger: income, wages, food, the watch, the beam. The next button starts the next morning, clears job assignments, and clears Vesper's price lock. On the last day it opens the epilogue instead. |
+
+Events in `data/events.json` are tagged `afternoon` or `evening` only. `_refresh_event` ignores morning and night. Dialogue has a `min_day` and no period, so a conversation is only offered in the evening, and only if that person was not given a job.
+
+The clock, the order, and the rule that an unanswered scene holds the period are the parts to build on. The night screen as a compulsory business close is the part that fights the new night.
+
 ## Reuse unchanged
 
-**Recommendation.** Keep these as they are when the new day is built.
+**Approved:** keep the four period names and their order. The rest of this list is a **recommendation** for what else to keep when the day is rebuilt.
 
 - Godot 4.7, the autoload split, and the rule that the main scene does not own the simulation.
-- The phase clock, including "an unanswered scene holds the evening."
+- The phase values `MORNING`, `AFTERNOON`, `EVENING`, and `NIGHT`, and the rule that an unanswered scene holds the current period.
 - JSON for people, scenes, and tuning. New story should not require a new script for each scene.
 - `EventManager` selection: phase, earliest legal day, once-only, conditions, and alternate text when a flag is set.
 - `DialogueManager` ordering: earliest unfinished beat, then a quiet fallback.
@@ -100,10 +143,10 @@ Relationship numbers from 0 to 100 can stay in `CharacterManager`. They are a re
 
 | System | Keep | Change |
 |---|---|---|
-| `GameManager` | Day, phase, flags, seen scenes | The afternoon stops being "assign the staff." It becomes the protagonist's choice of how to spend the day. Committing that choice is the current `_commit_afternoon`, without the Mirelle-specific flag. |
-| `InnManager` | A small set of household pressures and a night summary | The stocks belong to the innkeeper. The player sees his report and the result of help. They do not buy, set wages, or collect takings. `resolve_night` becomes "what the help and the storm did," not a business close. |
-| `CharacterManager` | Stats, presence, save data | "Assigned to a job" becomes "not free." Free means they can be found for talk or a shared task. Away, resting, or already out with the protagonist are the same underlying fact: they cannot also appear in the evening conversation list. Remove the Vesper price exception. |
-| Events and dialogue | The JSON shape | Conditions gain the day's activity and whatever the protagonist witnessed. Choices that only make sense because of wilderness experience are extra choices or alternate text, not a separate engine. |
+| `GameManager` | The four-phase walk, flags, seen scenes, and the hold while a scene is unanswered | Afternoon is where limited activities are chosen, not where the staff are assigned. Morning and evening can pass with conversation or with none. Night is entered only when a night scene qualifies. `_commit_afternoon` stops being the Mirelle flag. Household results are applied when the ordinary day closes, including on days that skip the night screen. |
+| `InnManager` | A small set of household pressures and a closing note | The stocks belong to the innkeeper. The player does not buy, set wages, or collect takings. The closing note is not a compulsory night scene. |
+| `CharacterManager` | Stats, presence, save data | "Assigned this afternoon" becomes "present or not in this period." Someone can be free at breakfast and gone after noon. Remove the Vesper price exception. |
+| Events and dialogue | The JSON shape, including `phase` on events | Scenes name a period. Dialogue gains a period instead of appearing only in the evening. Automatic scenes are selected as they are now. Player-started scenes are choices inside a period and do not all have to exist. A story scene can block the usual button, which already interrupts the routine. |
 | UI copy | Controls | The innkeeper's name is on the stores. Buttons ask the player to help or to go, not to purchase for a strongbox they own. |
 | Epilogue | A closing screen fed by flags | Prototype sentences about the old ledger and the old plot are replaced when the new ending exists. The screen stays. |
 
@@ -125,41 +168,36 @@ Supporting people can use the same character records if each record has a role t
 
 ---
 
-## A day, as recommended
+## How the four periods carry the new day
 
-Two commitments in the day. That number is a recommendation, chosen so the player cannot help the inn, search the snow, and sit with everyone.
+**Approved** uses are in the table near the top. This section is the **recommendation** for fitting them to `GameManager` without collapsing the day into one activity menu.
 
 ```mermaid
 flowchart TD
-  morning[Morning: the innkeeper's board]
-  choice[Day: two commitments]
-  innwork[Help the house]
-  outside[Go out, if the storm allows]
-  person[Time with someone who is here]
-  evening[Evening: whoever is still free]
-  night[Night: the innkeeper's result and the storm]
+  morning[Morning: often no spend]
+  afternoon[Afternoon: the activity choices]
+  evening[Evening: return, meal, scenes]
+  check{A night scene qualifies?}
+  night[Night: that scene only]
+  next[Next morning]
 
-  morning --> choice
-  choice --> innwork
-  choice --> outside
-  choice --> person
-  innwork --> evening
-  outside --> evening
-  person --> evening
-  evening --> night
-  night --> morning
+  morning --> afternoon --> evening --> check
+  check -->|yes| night --> next
+  check -->|no| next
 ```
 
-| Phase | What the player does | What they must not do |
-|---|---|---|
-| Morning | Hear the weather, who has come or gone, and the innkeeper's asks. See his stores as information. | Reallocate his money or decide the inn's policy. |
-| Day | Spend both commitments. A task already taken is gone. Someone who goes with the player is not waiting in the evening. | Order the romance leads onto shifts. |
-| Evening | Talk with people who are present and unoccupied. Face the day's event, if one is waiting. | Treat a person who was just outside, or who the story has away, as available. |
-| Night | Hear what the help changed, what the storm did, and what was left undone. | Receive wages, profit, or ownership. |
+| Period | Recommendation |
+|---|---|
+| Morning | Breakfast and who is up. Quiet talk is offered, not required. The innkeeper can name what the house needs. Leaving morning spends no activity. His stores, if shown, are information. |
+| Afternoon | The period that spends a limited number of activities. Help, gathering, exploration, errands, and time with someone who is free all compete here. Two activities is the suggested cap. |
+| Evening | Coming back, the meal, the common room. Relationship scenes and story events live here. Someone who went out is listed only if the scene brings them back. An unanswered story event still holds the clock. |
+| Night | No empty night. After evening, enter night only when a scene with phase `night` matches, and hold until it is answered. Otherwise go on to morning. Household results still resolve on that boundary so later lines can use them. Those results are not a night scene. |
 
-Morning is for reading the house. Evening is for people and consequences. That matches the clock you already have, with the afternoon rewritten around the protagonist's hours.
+A story event interrupts by using the hold that already exists: the usual continue button waits. **Recommendation:** an event may also clear unspent afternoon activities, or move the clock to its own period, when its data says the routine breaks. That stronger interrupt would be new. The hold itself is the current `can_advance` check, extended so morning and night can host a scene too.
 
-**Unresolved:** two commitments may be too few once the supporting cast exists, or too many for a short week. Seven days is still an open question in [decisions.md](decisions.md).
+Automatic events stay on `EventManager.pick_for_phase`. Player-started ones are buttons inside the period. A period with neither still has a way forward. Morning will often be that kind of period. Night will usually not occur.
+
+**Unresolved:** whether two afternoon activities is the right cap, and whether a quiet morning conversation should ever count as one of them. Seven days is still open in [decisions.md](decisions.md).
 
 ---
 
@@ -172,10 +210,10 @@ He holds three pressures, not a shop:
 | Pressure | What it means | How help touches it |
 |---|---|---|
 | Larder | Whether the house can feed the people the storm has trapped | Provision and kitchen tasks ease it. A gathering trip can ease it only if the weather allows the trip. |
-| Fabric | Roof, shutters, heat, stables | Repair tasks ease it. Neglect lets the night report say what failed. |
+| Fabric | Roof, shutters, heat, stables | Repair tasks ease it. Neglect is mentioned when the ordinary day closes, not as a nightly cutscene. |
 | Standing | Whether stranded people trust the house | Welcoming travellers, and keeping one's word, moves this. It is not a business reputation. |
 
-The player never sees a buy button. A morning line can say "The larder will not cover another full table." Choosing the larder spends a commitment. The night line says what improved, in his terms: "He marked the stores. There is another day in them."
+The player never sees a buy button. A morning line can say "The larder will not cover another full table." Choosing the larder spends an afternoon activity. What changed is said when the ordinary day closes, in his terms: "He marked the stores. There is another day in them." **Recommendation:** that sentence belongs to the end of evening, or to the next morning, not to a night scene that plays every day.
 
 Greater responsibility is a small set of flags, not a promotion into ownership. **Recommendation:** three steps.
 
@@ -191,18 +229,20 @@ That third step is how a management choice stays his. The Wanted Traveller, in t
 
 ## Time, presence, and relationships
 
-**Recommendation.** One fact drives both the management layer and the conversations: where someone is during the day.
+**Recommendation.** Presence is recorded per period. The prototype records one job for the whole afternoon and then hides that person for the entire evening. The new rule is narrower: a person is encounterable only in periods their situation allows, and only if the current scene has not already taken them elsewhere.
 
-| Situation | Evening |
+| Situation | Effect |
 |---|---|
-| They are in the inn, and the player did not take them out | They can be spoken to |
-| The player spent a commitment with them, or they went out together | That was the scene. They are not also waiting with a second full conversation unless you later write a short follow-up |
-| The story has them away | They are absent. Vesper's disappearances, once you define them, use this. Do not invent the schedule here |
-| The player went out alone | People indoors remain available. The player may miss an ask that expired today |
+| Their routine includes this period, and nothing has pulled them away | They can be met |
+| The player is out with them this afternoon | That outing is the afternoon scene. Evening depends on whether the writing brings them back for the meal. Do not assume either result |
+| The story has them away for a span of days | They are missing from every period in that span. Vesper's absences, once defined, use this. Do not invent the calendar here |
+| This period is not part of their day | They are simply not encountered. No excuse line is required |
+
+Morning can be the only time someone is quiet enough to talk. Evening can be the only time the room is shared. A night scene lists only people the scene itself keeps awake. Nobody needs a line in all four periods.
 
 A personal task with Seren, Mirelle, or Vesper is how romance gets hours. It should set a specific flag for what was shared. Raising affection alone is not memory. The writing rules already reject warmth that appears only because a positive line was clicked.
 
-The old rule "a job removes them from the evening" is the right mechanic pointed at the wrong people. Point it at whoever actually left the room.
+The prototype rule "a job removes them from the evening" is the presence check, pointed at one period and at the wrong jobs. Point it at each period, and only at people who are actually elsewhere.
 
 Helping the inn does not automatically impress the romance leads. A kept promise to the innkeeper can set `helped_larder` or `braced_the_shutters`. A later scene may mention it if that character would have seen it. If they would not have seen it, the flag stays unused until someone who was there can speak.
 
@@ -289,25 +329,27 @@ The prototype fails this in `InnManager.purchase`, the afternoon shop, and the e
 
 **Recommendation only.** Names of tasks are illustrations of the clock. They are not approved scenes, and they do not reveal anyone's past or the storm.
 
-**Morning.** The shutters rattled all night. He says the larder is thin and the stable door is loose. The snow has dropped enough that a careful person could reach the tree line. The stablehand is in the yard. Seren is by the fire. Mirelle is present. Vesper is not, because a story flag you have not written yet says she is away. That absence is a placeholder for the rule, not a plot.
+**Morning.** Breakfast. The shutters rattled. He says the larder is thin and the stable door is loose, and that the snow has eased enough to reach the tree line. Seren is by the fire and can be spoken with. That talk spends no afternoon activity. Vesper is not at the table, because a story flag you have not written yet says she is away. That absence illustrates the presence rule. It is not a plot.
 
-**Day, two commitments.**
+**Afternoon, two activities.**
 
-1. Brace the stable door with him. Fabric eases. Flag `did_brace_stable`. The stablehand can mention it tonight.
-2. Walk with Seren while there is light. She is not free for a second long talk this evening. Flag `did_walk_with_seren`. No confession is attached.
+1. Brace the stable door with the innkeeper. Fabric eases. Flag `did_brace_stable`.
+2. Go out with the stablehand only as far as the yard. Flag `did_help_stablehand`. No discovery about the horses is attached.
 
-The player did not search the tree line. That gathering task expires. The larder stays thin. He can say so at night without punishing the player as an owner.
+The tree line is left for another day. The larder stays thin.
 
-**Evening.** Mirelle is free. The stablehand is free. Seren is not offered another scene. If an event is waiting, it plays once, and it can include a fieldcraft choice only because the protagonist is an adventurer, not because they reached the tree line today.
+**Evening.** People who are back share the room. Mirelle can be spoken with. A story event, if one is waiting, has to be answered before sleep. He can mention the door and the larder here. The snow thickens. Tomorrow's outdoor tasks close. Nothing explains the storm.
 
-**Night.** He reports the door and the larder. The snow thickens again. Outdoor tasks tomorrow are closed. Nothing in the report explains the storm.
+**Night.** No night scene qualifies, so the period does not appear. The next morning begins.
+
+A later night, under the same rules, would be one scene only: a sound, someone awake, or a moment that needs the dark. It would not repeat the larder report.
 
 ---
 
 ## What remains unresolved
 
 - Seren, Mirelle, Vesper, the missing party, and the storm, on purpose.
-- How many commitments fit in a day.
+- How many afternoon activities fit in a day, whether a morning conversation ever spends one, and whether a day with no night scene skips that period.
 - Whether the player sees numeric pressures or only his words.
 - How responsibility is measured, and whether refusing him can cost the room.
 - Whether loyalty and the quest counter survive.

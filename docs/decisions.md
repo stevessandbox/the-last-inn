@@ -6,7 +6,8 @@ Living record for The Last Inn. Approved narrative premise, characters, and writ
 
 - The player is a stranded adventurer. The innkeeper takes them in and offers lodging in exchange for help. They are not the owner, and they are not only a passing guest. They become a useful member of the household as they earn trust.
 - The innkeeper remains responsible for finances, provisions, repairs, and operations. The protagonist assists and can earn greater responsibility. They never control the inn's economy directly.
-- The day's help, any trip outside, and time with people compete for the same hours. The protagonist's wilderness experience can matter in events. The activity structure itself is still a proposal: [TECHNICAL_DESIGN_PROPOSAL.md](TECHNICAL_DESIGN_PROPOSAL.md).
+- The day's help, any trip outside, and time with people compete for the same hours. The protagonist's wilderness experience can matter in events.
+- The day keeps morning, afternoon, evening, and night, in that order. Morning is the start of the day and can hold quiet talk. Afternoon is the main block of activity. Evening is the return, the meal, and significant scenes. Night is occasional, for moments that need the late hour, and stays rare. These uses are not a rigid script. Slot counts, household numbers, and whether an empty night is skipped are recommendations in [TECHNICAL_DESIGN_PROPOSAL.md](TECHNICAL_DESIGN_PROPOSAL.md).
 - Seren, Mirelle, and Vesper keep their names. Seren is the scholar, Mirelle is the exiled knight, and Vesper is the outlaw with an undisclosed past.
 - The narrative direction uses she/her for all three.
 - Romance stays adult and non-explicit.
@@ -44,7 +45,7 @@ The cast in `data/characters.json`, the six events, and the dialogue beats are t
 ## Outstanding questions
 
 1. Keep a seven-day prototype clock, or retune the length once the new arcs exist?
-2. Which recommended parts of the activity proposal should be adopted: how many tasks fit in a day, whether the player sees the innkeeper's numbers, and how responsibility is earned?
+2. Which recommended parts of the activity proposal should be adopted: how many afternoon activities fit in a day, whether morning talk spends one, whether the player sees the innkeeper's numbers, how responsibility is earned, and whether a day with no night scene skips that period?
 3. Which parts of the innkeeper, merchant, stablehand, cat, and returning adventurers belong in the first playable story?
 4. The personal histories and the storm's cause are still unresolved inside the narrative direction. Do not fill them in code or dialogue until they are decided.
 5. Which art tools and licenses will be used, and what will the Steam AI disclosure say?

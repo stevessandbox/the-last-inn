@@ -31,7 +31,7 @@ The innkeeper keeps the house and its rules. The protagonist is not the owner. L
 
 ### The economy is the old game
 
-`InnManager`, `data/balance.json`, and the afternoon screen are the player operating a business: gold, food, supplies, wages, guest income, village reputation, and repairs. The narrative direction supersedes inheriting and managing the inn. Those systems still run. Their fiction does not match a guest.
+`InnManager`, `data/balance.json`, and the afternoon screen are the player operating a business: gold, food, supplies, wages, guest income, village reputation, and repairs. The approved direction keeps a light form of help, under the innkeeper, and keeps the four periods. It does not keep this ledger. Night in the prototype is that ledger, every day. The approved night is a rare scene. The recommendation for skipping an empty night is in [TECHNICAL_DESIGN_PROPOSAL.md](TECHNICAL_DESIGN_PROPOSAL.md).
 
 Hardcoded jobs in `InnManager` and `GameManager` belong to the retired roles:
 

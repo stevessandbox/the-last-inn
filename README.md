@@ -8,7 +8,7 @@ The playable build is still the Milestone 1 prototype: the player inherits the i
 
 Open the folder in **Godot 4.7** and press Play. The window is 1280×720.
 
-In the prototype, the day moves from morning planning, to afternoon work, to evening conversation, to a night report. Anyone assigned to work cannot be spoken to that evening. Those jobs belong to the retired premise: Seren watches the yard, Mirelle's investigation can change the evening's event, and Vesper lowers prices.
+The approved day keeps those four periods. Morning starts the day, afternoon is the main work, evening is the shared return, and night is reserved for rare late scenes. The prototype still uses them as planning, shop and jobs, evening talk, and a ledger every night. Those jobs belong to the retired premise: Seren watches the yard, Mirelle's investigation can change the evening's event, and Vesper lowers prices.
 
 Save and load use a single ledger.
 
