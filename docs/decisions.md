@@ -1,16 +1,22 @@
 # Decisions
 
-Living record for The Last Inn. Approved narrative premise, characters, and writing rules are in [NARRATIVE_DIRECTION.md](NARRATIVE_DIRECTION.md). That direction supersedes the heir-and-manager premise in [game-design.md](game-design.md). The migration of the current build is tracked in [MIGRATION_PLAN.md](MIGRATION_PLAN.md).
+Living record for The Last Inn. Approved narrative premise, characters, and writing rules are in [NARRATIVE_DIRECTION.md](NARRATIVE_DIRECTION.md). That direction supersedes the heir-and-manager premise in [game-design.md](game-design.md). The opening three days are staged in [FIRST_THREE_DAYS.md](FIRST_THREE_DAYS.md). The migration of the current build is tracked in [MIGRATION_PLAN.md](MIGRATION_PLAN.md).
 
 ## Approved narrative direction
 
 - The player is a stranded adventurer. The innkeeper takes them in and offers lodging in exchange for help. They are not the owner, and they are not only a passing guest. They become a useful member of the household as they earn trust.
 - The innkeeper remains responsible for finances, provisions, repairs, and operations. The protagonist assists and can earn greater responsibility. They never control the inn's economy directly.
 - The day's help, any trip outside, and time with people compete for the same hours. The protagonist's wilderness experience can matter in events.
-- The day keeps morning, afternoon, evening, and night, in that order. Morning is the start of the day and can hold quiet talk. Afternoon is the main block of activity. Evening is the return, the meal, and significant scenes. Night is occasional, for moments that need the late hour, and stays rare. These uses are not a rigid script. Slot counts, household numbers, and whether an empty night is skipped are recommendations in [TECHNICAL_DESIGN_PROPOSAL.md](TECHNICAL_DESIGN_PROPOSAL.md).
+- The day keeps morning, afternoon, evening, and night, in that order. Morning is the start of the day and can hold quiet talk. Afternoon is the main block of activity. Evening is the return, the meal, and significant scenes. Night is occasional, for moments that need the late hour, and stays rare. These uses are not a rigid script. Household numbers, and whether an empty night is skipped, remain recommendations in [TECHNICAL_DESIGN_PROPOSAL.md](TECHNICAL_DESIGN_PROPOSAL.md). The opening's hour budgets are recorded below.
 - Seren, Mirelle, and Vesper keep their names. Seren is the scholar, Mirelle is the exiled knight, and Vesper is the outlaw with an undisclosed past.
-- The narrative direction uses she/her for all three.
+- The narrative direction uses she/her for Seren, Mirelle, Vesper, and the cat.
+- The stablehand is a young adult. The innkeeper's "boy" is his manner of speaking.
+- The stablehand's missing horses and the protagonist's missing companions are separate worries.
 - Romance stays adult and non-explicit.
+- Household trust, one person's trust, and romantic progression are separate. A missed chore does not close a romance. A breach of household trust does not automatically close every romance. Permanent route closure is reserved for a serious choice the player can understand. Mocking Seren's care on the first day costs her trust seriously and leaves the route open.
+- For the opening, the working clock is hours: morning 2, afternoon 4, evening 2 for committed work, night with no routine budget. These are provisional starting values. Unused hours are valid. The first day is lighter because the protagonist is recovering. Talk does not spend hours unless a reply commits them to a task.
+- In the opening, Vesper's name is not spoken at the first glimpse. The day-2 footsteps stay unidentified, including after she is seen. The locked room is a stated boundary. Forcing the door is not offered in these three days.
+- Seren and the innkeeper's comfortable shorthand is a working direction. Their history is not decided.
 - Prototype dialogue, events, and character summaries are not canon where they contradict that direction. They stay in the project until a later writing pass replaces them.
 
 ## Approved for the foundation
@@ -38,15 +44,16 @@ These are implemented so the week can be played. They are not locked.
 | Seren | If she is not on watch, nights where `(day * 37) % 100 < 40` steal up to 8 gold. Days 1, 3, and 6 of the prototype week qualify |
 | Mirelle | Assigning her sets `mirelle_notes` before the evening event is chosen, so her work can change tonight's text. She also adds 2 reputation at night |
 | Vesper | While assigned, gold prices are 25% lower (integer math). Buying at that price commits her until night |
-| Pronouns | The running text uses she/her. The narrative direction now approves she/her for Seren, Mirelle, and Vesper |
+| Pronouns | The running text uses she/her. The narrative direction approves she/her for Seren, Mirelle, Vesper, and the cat |
 
 The cast in `data/characters.json`, the six events, and the dialogue beats are the Milestone 1 prototype of the retired premise. They are not the approved story. See [MIGRATION_PLAN.md](MIGRATION_PLAN.md).
 
 ## Outstanding questions
 
 1. Keep a seven-day prototype clock, or retune the length once the new arcs exist?
-2. Which recommended parts of the activity proposal should be adopted: how many afternoon activities fit in a day, whether morning talk spends one, whether the player sees the innkeeper's numbers, how responsibility is earned, and whether a day with no night scene skips that period?
-3. Which parts of the innkeeper, merchant, stablehand, cat, and returning adventurers belong in the first playable story?
-4. The personal histories and the storm's cause are still unresolved inside the narrative direction. Do not fill them in code or dialogue until they are decided.
+2. The opening uses provisional hour budgets, and unused time is allowed. Still open from the activity proposal: whether the player sees the innkeeper's numbers, how responsibility is earned, and whether a day with no night scene skips that period.
+3. The opening blueprint includes the innkeeper, Seren, the stablehand, the cat, the merchant, Mirelle, a glimpse of Vesper, and the returning adventurers. Which of them enter the first implemented slice is still open. Nothing has been built from that blueprint.
+4. The personal histories and the storm's cause are still unresolved inside the narrative direction. Do not fill them in code or dialogue until they are decided. The same holds for the violet eyes, the locked room, the footsteps, and how Seren and the innkeeper came to know each other.
 5. Which art tools and licenses will be used, and what will the Steam AI disclosure say?
 6. Final romance illustrations remain later work, inside the non-explicit boundary.
+7. From the opening blueprint: how often the merchant returns, and when unusual goods may appear; how closely the adventurers' news may resemble the missing party; which later choice is serious enough to close a romance; and whether an apology can restore more than courtesy after the protagonist abandons the stablehand at the door.

@@ -34,7 +34,9 @@ The day keeps four periods. These are the intended uses. A scene may break the p
 | Evening | Coming back inside. Shared meals, the common room, relationship scenes, and significant story events. |
 | Night | Occasional, and only when being awake late matters. An unusual encounter, an intimate conversation, insomnia, a noise, or a supernatural occurrence. Rare enough to stay meaningful. |
 
-People need not appear in every period. Some moments start because the hour and the conditions have arrived. Others wait until the protagonist chooses them. Not every period asks for a decision. How this sits on the prototype clock is in [TECHNICAL_DESIGN_PROPOSAL.md](TECHNICAL_DESIGN_PROPOSAL.md). The activities, pressures, and slot count in that file are recommendations, not this direction.
+People need not appear in every period. Some moments start because the hour and the conditions have arrived. Others wait until the protagonist chooses them. Not every period asks for a decision. Quiet time, and choosing to do nothing, are valid. How this sits on the prototype clock is in [TECHNICAL_DESIGN_PROPOSAL.md](TECHNICAL_DESIGN_PROPOSAL.md). The activities and pressures in that file are recommendations, not this direction.
+
+The opening is staged in [FIRST_THREE_DAYS.md](FIRST_THREE_DAYS.md). For that opening, the working clock is hours rather than a fixed activity count: morning 2, afternoon 4, evening 2 for committed work, and no routine budget at night. Those numbers are provisional starting values. The first day is lighter, because the protagonist is recovering. Unused hours are allowed.
 
 # 2. Core Narrative Identity
 
@@ -65,8 +67,8 @@ Possible early indications:
 - The adventuring party brings back increasingly contradictory accounts of the surrounding region.
 - The wandering merchant seems strangely unsurprised by unusual events.
 - The cat occasionally stares at empty corners or refuses to enter certain rooms.
-- An old room at the inn remains locked, despite the innkeeper insisting there is nothing interesting inside.
-- Footsteps can sometimes be heard outside when nobody is there.
+- An old room at the inn remains locked, despite the innkeeper insisting there is nothing interesting inside. The opening states that boundary and does not offer a way to force the door. A later choice to force it, if one is written, is a serious breach of the innkeeper's trust in the protagonist as part of the household. It does not, by itself, end anyone's romance.
+- Footsteps can sometimes be heard when nobody visible should be walking. Do not confirm whose they are until a reveal has been deliberately written. Hearing them, and later seeing a person, is not that confirmation.
 - Certain objects brought by the merchant may react to particular people or locations.
 
 ## Central mystery — exploratory
@@ -124,6 +126,8 @@ The player should initially encounter Seren as a relatively harmless scholar. Th
 
 Do not invent definitive answers without further design discussion.
 
+**Working direction:** When the protagonist arrives, Seren and the innkeeper already share a comfortable shorthand. Do not invent how they met, or how long she has been at the inn.
+
 ## Mirelle — The Exiled Knight
 
 **Role:** Former knight belonging to a prestigious military order.
@@ -176,6 +180,8 @@ The rejected admirer should not be introduced as an immediate villain or explain
 Vesper frequently disappears from the inn, sometimes for days.
 
 When she returns, she is often exhausted, dishevelled, and unwilling to explain where she has been.
+
+The protagonist does not learn her name at the first glimpse. They hear it later, in the ordinary course of the house. Unexplained footsteps are not to be confirmed as hers.
 
 She has reasons to distrust people and is reluctant to become attached.
 
@@ -232,23 +238,25 @@ He should be personable but enigmatic. He does not need to explain everything he
 
 A young adult stablehand who became separated from the horses he was leading during the storm.
 
-He is worried about what happened to the animals and may eventually ask the player for help finding them.
+The innkeeper may call him "boy." That is the innkeeper's manner of speaking, not his age.
+
+He is worried about what happened to the animals and may eventually ask the player for help finding them. His missing horses are not the protagonist's missing companions.
 
 This provides a smaller, emotionally grounded quest.
 
 ## The Cat
 
-A resident cat living at the inn.
+A resident cat living at the inn. The narrative uses she/her.
 
-The cat should be a recurring presence with preferences, habits, and occasional unusual behaviour.
+She should be a recurring presence with preferences, habits, and occasional unusual behaviour. She is fussy. She does not immediately acknowledge a stranger.
 
 Possible interactions:
 
-- Feeding it.
-- Petting it.
-- Finding where it sleeps.
-- Earning its trust.
-- Discovering that it behaves strangely around particular locations or people.
+- Feeding her.
+- Petting her.
+- Finding where she sleeps.
+- Earning her trust.
+- Discovering that she behaves strangely around particular locations or people.
 - Triggering unexpected events or discoveries.
 
 The cat may eventually have a connection to the supernatural mystery, but this remains exploratory.
@@ -366,6 +374,14 @@ Romance should develop naturally through:
 Avoid instant declarations of love or affection that appears solely because the player has selected enough positive dialogue choices.
 
 Romantic developments should feel earned.
+
+Trust is not one number wearing three hats.
+
+- **Household trust** is the innkeeper's willingness to treat the protagonist as someone who belongs, and to trust them with the house.
+- **Individual trust** is one person's willingness to sit near them, ask, or speak plainly.
+- **Romantic progression** needs that person's trust and the time they choose to share. It does not rise because a chore was finished, and a missed chore does not end it.
+
+A serious breach of household trust does not automatically close every romance. Each person reacts from what they saw. Permanent closure of a romance is reserved for a deliberate betrayal that person could name, after the scene has made the cost plain. Hurting someone in a vulnerable moment can cost a great deal of trust and still leave a way back, if later conduct earns it. The opening's examples are in [FIRST_THREE_DAYS.md](FIRST_THREE_DAYS.md).
 
 All romantic characters must be adults, and all romantic interactions must be consensual.
 
