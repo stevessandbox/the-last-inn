@@ -9,6 +9,8 @@ var _food: Label
 var _supplies: Label
 var _reputation: Label
 var _content: VBoxContainer
+var _actions: VBoxContainer
+var _rail: PanelContainer
 var _margin: MarginContainer
 var _resources: HBoxContainer
 var _primary: Button
@@ -88,21 +90,21 @@ func _build() -> void:
 
 	_margin = MarginContainer.new()
 	_margin.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_margin.add_theme_constant_override("margin_left", 36)
-	_margin.add_theme_constant_override("margin_right", 36)
-	_margin.add_theme_constant_override("margin_top", 24)
-	_margin.add_theme_constant_override("margin_bottom", 20)
+	_margin.add_theme_constant_override("margin_left", 28)
+	_margin.add_theme_constant_override("margin_right", 28)
+	_margin.add_theme_constant_override("margin_top", 16)
+	_margin.add_theme_constant_override("margin_bottom", 12)
 	add_child(_margin)
 	_fit_measure()
 
-	var root := InnTheme.vbox(14)
+	var root := InnTheme.vbox(10)
 	root.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	root.clip_contents = true
 	_margin.add_child(root)
 
 	var header := HBoxContainer.new()
 	header.add_theme_constant_override("separation", 16)
-	_header = InnTheme.label("", 28, InnTheme.CREAM)
+	_header = InnTheme.label("", 22, InnTheme.CREAM)
 	_header.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(_header)
 	var mark := InnTheme.label("Prototype", 14, InnTheme.BURGUNDY)
@@ -119,25 +121,38 @@ func _build() -> void:
 	_reputation = _pill(_resources)
 	root.add_child(_resources)
 
-	var scroll := BoundedScroll.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.clip_contents = true
-	root.add_child(scroll)
+	var stage := HBoxContainer.new()
+	stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	stage.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	stage.add_theme_constant_override("separation", 16)
+	root.add_child(stage)
 
-	_content = InnTheme.vbox(14)
-	scroll.add_child(_content)
+	var story_scroll := _scroll()
+	story_scroll.size_flags_stretch_ratio = 3.0
+	stage.add_child(story_scroll)
+	_content = InnTheme.vbox(10)
+	story_scroll.add_child(_content)
+
+	_rail = InnTheme.card()
+	_rail.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_rail.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_rail.size_flags_stretch_ratio = 2.0
+	_rail.custom_minimum_size = Vector2(320, 0)
+	stage.add_child(_rail)
+	var rail_scroll := _scroll()
+	_rail.add_child(rail_scroll)
+	_actions = InnTheme.vbox(10)
+	rail_scroll.add_child(_actions)
 
 	var footer := HBoxContainer.new()
 	footer.add_theme_constant_override("separation", 8)
 	_save = InnTheme.button("Save", false)
-	_save.custom_minimum_size = Vector2(120, 46)
+	_save.custom_minimum_size = Vector2(108, 40)
 	_save.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_save.pressed.connect(on_save)
 	footer.add_child(_save)
 	_load = InnTheme.button("Load", false)
-	_load.custom_minimum_size = Vector2(120, 46)
+	_load.custom_minimum_size = Vector2(108, 40)
 	_load.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_load.pressed.connect(on_load)
 	footer.add_child(_load)
@@ -146,7 +161,7 @@ func _build() -> void:
 	_status.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	footer.add_child(_status)
 	_primary = InnTheme.button("Continue", false)
-	_primary.custom_minimum_size = Vector2(320, 46)
+	_primary.custom_minimum_size = Vector2(240, 40)
 	_primary.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_primary.pressed.connect(on_advance)
 	footer.add_child(_primary)
@@ -159,9 +174,9 @@ func _fit_measure() -> void:
 	var width := size.x
 	if width <= 0.0:
 		return
-	# Keep a readable line length in design pixels. The window scale enlarges this with the rest of the UI.
-	var spare := maxi(0, int(width) - 1080)
-	var side := maxi(36, int(float(spare) / 2.0))
+	# Centre a wide column. The window is not a magnified 720p canvas, so extra pixels are layout, not scale.
+	var column := mini(int(width) - 48, 1720)
+	var side := maxi(24, int(float(int(width) - column) / 2.0))
 	_margin.add_theme_constant_override("margin_left", side)
 	_margin.add_theme_constant_override("margin_right", side)
 
@@ -189,9 +204,10 @@ func _refresh_now() -> void:
 	UIManager.show(GameManager.phase_name())
 	_header.text = GameManager.header_status()
 	_refresh_resources()
-	for child in _content.get_children():
-		child.queue_free()
-	PhaseView.render(self, _content)
+	_clear(_content)
+	_clear(_actions)
+	PhaseView.render(self, _content, _actions)
+	_rail.visible = _actions.get_child_count() > 0
 	var show_primary := GameManager.phase != GameManager.Phase.TITLE and GameManager.active_dialogue.is_empty()
 	if GameManager.mode == GameManager.Mode.OPENING:
 		show_primary = GameManager.clock_open and GameManager.phase != GameManager.Phase.TITLE
@@ -216,6 +232,22 @@ func _refresh_resources() -> void:
 
 func _set_status(text: String) -> void:
 	_status.text = text
+
+
+func _scroll() -> ScrollContainer:
+	var scroll := BoundedScroll.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.clip_contents = true
+	return scroll
+
+
+func _clear(box: Node) -> void:
+	while box.get_child_count() > 0:
+		var child := box.get_child(0)
+		box.remove_child(child)
+		child.free()
 
 
 class BoundedScroll extends ScrollContainer:

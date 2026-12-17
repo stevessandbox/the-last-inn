@@ -3,37 +3,40 @@ extends RefCounted
 ## Builds the body of the current phase. The host is the main scene.
 
 
-static func render(host: Node, content: VBoxContainer) -> void:
+static func render(host: Node, story: VBoxContainer, actions: VBoxContainer) -> void:
 	if GameManager.mode == GameManager.Mode.OPENING and GameManager.phase != GameManager.Phase.TITLE:
-		OpeningView.render(host, content)
+		OpeningView.render(host, story, actions)
 		return
 	match GameManager.phase:
 		GameManager.Phase.TITLE:
-			_title(host, content)
+			_title(host, story, actions)
 		GameManager.Phase.MORNING:
-			_morning(content)
+			_morning(story)
 		GameManager.Phase.AFTERNOON:
-			_afternoon(host, content)
+			_afternoon(host, story, actions)
 		GameManager.Phase.EVENING:
-			_evening(host, content)
+			_evening(host, story, actions)
 		GameManager.Phase.NIGHT:
-			_night(content)
+			_night(story)
 		GameManager.Phase.EPILOGUE:
-			_epilogue(content)
+			_epilogue(story)
 
 
-static func _title(host: Node, content: VBoxContainer) -> void:
-	content.add_child(InnTheme.label("The Last Inn", 40, InnTheme.CREAM))
-	content.add_child(InnTheme.label("Shelter, strangers, and a storm that will not pass.", 18, InnTheme.GOLD))
-	content.add_child(InnTheme.body("The snow took the road, and your companions with it. Half frozen, you find an isolated inn. The innkeeper takes you in. There is a bed, if you will help. The house remains his."))
-	content.add_child(InnTheme.body("Others come in out of the same weather. Some are only stranded. Some have reasons of their own. What you learn about them, and what you choose, will matter more than getting through the night. The storm is not finished with any of you."))
+static func _title(host: Node, story: VBoxContainer, actions: VBoxContainer) -> void:
+	story.add_child(InnTheme.label("The Last Inn", 40, InnTheme.CREAM))
+	story.add_child(InnTheme.label("Shelter, strangers, and a storm that will not pass.", 18, InnTheme.GOLD))
+	story.add_child(InnTheme.body("The snow took the road, and your companions with it. Half frozen, you find an isolated inn. The innkeeper takes you in."))
+	var box := InnTheme.vbox(8)
 	var new_game := InnTheme.button("Begin", false)
 	new_game.pressed.connect(host.on_new_game)
-	content.add_child(new_game)
+	box.add_child(new_game)
 	var continue_game := InnTheme.button("Continue", false)
 	continue_game.disabled = not SaveManager.has_save()
 	continue_game.pressed.connect(host.on_load)
-	content.add_child(continue_game)
+	box.add_child(continue_game)
+	var panel := InnTheme.card()
+	panel.add_child(box)
+	actions.add_child(panel)
 
 
 static func _morning(content: VBoxContainer) -> void:
@@ -46,26 +49,28 @@ static func _morning(content: VBoxContainer) -> void:
 	if not GameManager.last_report.is_empty():
 		content.add_child(_lines_card("Last night", GameManager.last_report.get("lines", [])))
 	content.add_child(InnTheme.body("The house is up. People are seeing to their own morning."))
-	content.add_child(_presence_card(null, false))
+	content.add_child(_presence_card(false))
 	content.add_child(_roster_card("The household"))
 
 
-static func _afternoon(host: Node, content: VBoxContainer) -> void:
-	content.add_child(InnTheme.body("The afternoon is yours to spend. The others are already about their own business. The house still needs seeing to."))
+static func _afternoon(host: Node, story: VBoxContainer, actions: VBoxContainer) -> void:
+	story.add_child(InnTheme.body("The afternoon is yours to spend. The others are already about their own business. The house still needs seeing to."))
 	if InnManager.vesper_locked:
-		content.add_child(InnTheme.label("Vesper has already dealt for the inn. She will finish that before night.", 16, InnTheme.GOLD))
-	content.add_child(_presence_card(host, true))
-	content.add_child(_purchase_card(host))
-	_add_event(host, content)
+		story.add_child(InnTheme.label("Vesper has already dealt for the inn. She will finish that before night.", 16, InnTheme.GOLD))
+	story.add_child(_presence_card(true))
+	actions.add_child(_approach_card(host))
+	actions.add_child(_purchase_card(host))
+	_add_event(host, story, actions)
 
 
-static func _evening(host: Node, content: VBoxContainer) -> void:
+static func _evening(host: Node, story: VBoxContainer, actions: VBoxContainer) -> void:
 	if not GameManager.active_dialogue.is_empty():
-		_add_dialogue(host, content)
+		_add_dialogue(host, story, actions)
 		return
-	content.add_child(InnTheme.body("Evening brings people back into the room, when they are coming back."))
-	_add_event(host, content)
-	content.add_child(_presence_card(host, true))
+	story.add_child(InnTheme.body("Evening brings people back into the room, when they are coming back."))
+	_add_event(host, story, actions)
+	story.add_child(_presence_card(true))
+	actions.add_child(_approach_card(host))
 
 
 static func _night(content: VBoxContainer) -> void:
@@ -82,16 +87,22 @@ static func _epilogue(content: VBoxContainer) -> void:
 		content.add_child(InnTheme.body(line))
 
 
-static func _add_event(host: Node, content: VBoxContainer) -> void:
+static func _add_event(host: Node, story: VBoxContainer, actions: VBoxContainer) -> void:
 	if GameManager.pending_event.is_empty():
 		return
 	var event := GameManager.pending_event
 	var box := InnTheme.vbox(8)
 	box.add_child(InnTheme.label(str(event.get("title", "An arrival")), 22, InnTheme.GOLD))
 	box.add_child(InnTheme.body(EventManager.present_text(event)))
+	var panel := InnTheme.card()
+	panel.add_child(box)
+	story.add_child(panel)
+	var choices := InnTheme.vbox(8)
+	var any := false
 	for raw in event.get("choices", []):
 		if typeof(raw) != TYPE_DICTIONARY:
 			continue
+		any = true
 		var choice: Dictionary = raw
 		var effects: Array = choice.get("effects", [])
 		var text := str(choice.get("label", "Choose"))
@@ -100,13 +111,15 @@ static func _add_event(host: Node, content: VBoxContainer) -> void:
 		var button := InnTheme.button(text)
 		button.disabled = not GameEffects.can_apply(effects)
 		button.pressed.connect(host.on_event_choice.bind(str(choice.get("id", ""))))
-		box.add_child(button)
-	var panel := InnTheme.card()
-	panel.add_child(box)
-	content.add_child(panel)
+		choices.add_child(button)
+	if not any:
+		return
+	var choice_panel := InnTheme.card()
+	choice_panel.add_child(choices)
+	actions.add_child(choice_panel)
 
 
-static func _add_dialogue(host: Node, content: VBoxContainer) -> void:
+static func _add_dialogue(host: Node, story: VBoxContainer, actions: VBoxContainer) -> void:
 	var speaker := CharacterManager.definition(GameManager.active_speaker)
 	var node := GameManager.active_dialogue
 	var box := InnTheme.vbox(8)
@@ -117,13 +130,17 @@ static func _add_dialogue(host: Node, content: VBoxContainer) -> void:
 		box.add_child(InnTheme.label(lead, 16, InnTheme.MUTED))
 	for line in node.get("lines", []):
 		box.add_child(InnTheme.body(str(line)))
-	var choices: Array = node.get("choices", [])
-	if choices.is_empty():
+	var panel := InnTheme.card()
+	panel.add_child(box)
+	story.add_child(panel)
+	var choices := InnTheme.vbox(8)
+	var listed: Array = node.get("choices", [])
+	if listed.is_empty():
 		var leave := InnTheme.button("Leave it there.")
 		leave.pressed.connect(host.on_dismiss_dialogue)
-		box.add_child(leave)
+		choices.add_child(leave)
 	else:
-		for raw in choices:
+		for raw in listed:
 			if typeof(raw) != TYPE_DICTIONARY:
 				continue
 			var choice: Dictionary = raw
@@ -134,13 +151,13 @@ static func _add_dialogue(host: Node, content: VBoxContainer) -> void:
 			var button := InnTheme.button(text)
 			button.disabled = not GameEffects.can_apply(effects)
 			button.pressed.connect(host.on_dialogue_choice.bind(str(choice.get("id", ""))))
-			box.add_child(button)
+			choices.add_child(button)
 		var unfinished := InnTheme.button("Leave this unfinished.")
 		unfinished.pressed.connect(host.on_dismiss_dialogue)
-		box.add_child(unfinished)
-	var panel := InnTheme.card()
-	panel.add_child(box)
-	content.add_child(panel)
+		choices.add_child(unfinished)
+	var choice_panel := InnTheme.card()
+	choice_panel.add_child(choices)
+	actions.add_child(choice_panel)
 
 
 static func _roster_card(title: String) -> PanelContainer:
@@ -160,9 +177,9 @@ static func common_room_notice() -> String:
 	return "The common room is quiet. Everyone seems to have found something to occupy themselves with."
 
 
-static func _presence_card(host: Node, offer_approach: bool) -> PanelContainer:
+static func _presence_card(show_stats: bool) -> PanelContainer:
 	var box := InnTheme.vbox(8)
-	box.add_child(InnTheme.label("Who's around?", 22, InnTheme.GOLD))
+	box.add_child(InnTheme.label("Who's around?", 20, InnTheme.GOLD))
 	var notice := common_room_notice()
 	if notice != "":
 		box.add_child(InnTheme.body(notice))
@@ -170,7 +187,7 @@ static func _presence_card(host: Node, offer_approach: bool) -> PanelContainer:
 		var definition := CharacterManager.definition(character_id)
 		var name := str(definition.get("name", character_id))
 		box.add_child(InnTheme.label("%s — %s" % [name, CharacterManager.situation(character_id)], 18, InnTheme.CREAM))
-		if offer_approach:
+		if show_stats:
 			box.add_child(InnTheme.label("Affection %d    Trust %d    Loyalty %d" % [
 				CharacterManager.get_stat(character_id, "affection"),
 				CharacterManager.get_stat(character_id, "trust"),
@@ -180,13 +197,23 @@ static func _presence_card(host: Node, offer_approach: bool) -> PanelContainer:
 			var detail := str(CharacterManager.routine_of(character_id).get("detail", ""))
 			if detail != "":
 				box.add_child(InnTheme.label(detail, 15, InnTheme.MUTED))
-		if offer_approach and host != null:
-			var verb := "Speak with %s" % name
-			if not CharacterManager.in_common_room(character_id):
-				verb = "Go and find %s" % name
-			var button := InnTheme.button(verb)
-			button.pressed.connect(host.on_talk.bind(character_id))
-			box.add_child(button)
+	var panel := InnTheme.card()
+	panel.add_child(box)
+	return panel
+
+
+static func _approach_card(host: Node) -> PanelContainer:
+	var box := InnTheme.vbox(8)
+	box.add_child(InnTheme.label("Approach", 20, InnTheme.GOLD))
+	for character_id in CharacterManager.order:
+		var definition := CharacterManager.definition(character_id)
+		var name := str(definition.get("name", character_id))
+		var verb := "Speak with %s" % name
+		if not CharacterManager.in_common_room(character_id):
+			verb = "Go and find %s" % name
+		var button := InnTheme.button(verb)
+		button.pressed.connect(host.on_talk.bind(character_id))
+		box.add_child(button)
 	var panel := InnTheme.card()
 	panel.add_child(box)
 	return panel

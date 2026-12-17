@@ -14,6 +14,8 @@ func _ready() -> void:
 	_test_full_week()
 	if not _failed:
 		await _exercise_ui()
+	if not _failed:
+		await _check_resolutions()
 	if _failed:
 		print("SMOKE FAILED")
 		get_tree().quit(1)
@@ -259,7 +261,7 @@ func _test_window() -> void:
 	_expect(window_width * 9 == window_height * 16, "development window should stay 16:9")
 	_expect(int(ProjectSettings.get_setting("display/window/size/mode")) == 0, "development window should stay windowed")
 	_expect(bool(ProjectSettings.get_setting("display/window/size/resizable")), "development window should be resizable")
-	_expect(str(ProjectSettings.get_setting("display/window/stretch/mode")) == "canvas_items", "the whole interface should scale with the window")
+	_expect(str(ProjectSettings.get_setting("display/window/stretch/mode")) == "disabled", "the layout should use the window's own pixels")
 
 
 func _prepare_afternoon() -> void:
@@ -304,6 +306,106 @@ func _joined(report: Dictionary) -> String:
 	for line in report.get("lines", []):
 		lines.append(str(line))
 	return "\n".join(lines)
+
+
+func _check_resolutions() -> void:
+	var main: Control = (load("res://scenes/main.tscn") as PackedScene).instantiate()
+	add_child(main)
+	main.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	main.on_new_game()
+	await get_tree().process_frame
+	main.on_opening_choice("walk")
+	await get_tree().process_frame
+	var sizes: Array[Vector2] = [Vector2(1280, 720), Vector2(1600, 900), Vector2(1920, 1080)]
+	for size in sizes:
+		await _fit_page(main, size)
+		_expect_on_screen(main, ["What are you?", "Get away from me!", "Is this the end?"], size)
+	main.on_opening_choice("ask")
+	await get_tree().process_frame
+	main.on_opening_choice("collapse")
+	await get_tree().process_frame
+	main.on_opening_choice("withdraw")
+	await get_tree().process_frame
+	main.on_opening_choice("companions")
+	await get_tree().process_frame
+	main.on_opening_choice("onward")
+	await get_tree().process_frame
+	main.on_opening_choice("grateful")
+	await get_tree().process_frame
+	main.on_opening_choice("stay")
+	await get_tree().process_frame
+	main.on_advance()
+	await get_tree().process_frame
+	for size in sizes:
+		await _fit_page(main, size)
+		_expect_on_screen(main, ["Feed the chickens", "Replenish their hay", "Sweep the front room", "Sit with Seren"], size)
+	main.queue_free()
+
+
+func _fit_page(main: Control, size: Vector2) -> void:
+	main.size = size
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+
+func _expect_on_screen(main: Control, snippets: Array, size: Vector2) -> void:
+	var scrolls := _scrolls(main)
+	_expect(scrolls.size() >= 2, "story and choices should be separate columns")
+	if scrolls.size() < 2:
+		return
+	var story: ScrollContainer = scrolls[0]
+	var rail: ScrollContainer = scrolls[1]
+	_expect(rail.is_visible_in_tree() and rail.size.x >= 200 and rail.size.y >= 160, "choice column missing at %s (%.0f×%.0f)" % [size, rail.size.x, rail.size.y])
+	var wide := false
+	for label in _rich_labels(story):
+		if label.is_visible_in_tree() and label.size.x >= 280:
+			wide = true
+	_expect(wide, "scene text should keep a readable width at %s" % size)
+	for snippet in snippets:
+		var button := _button_containing(main, str(snippet))
+		if button == null:
+			_expect(false, "missing '%s' at %s" % [snippet, size])
+			continue
+		_expect(button.size.x >= 80 and button.size.y >= 32, "'%s' collapsed at %s" % [snippet, size])
+		_expect(_inside(button, rail), "'%s' sits outside the choice column at %s" % [snippet, size])
+		_expect(_inside(button, main), "'%s' sits outside the page at %s" % [snippet, size])
+
+
+func _inside(control: Control, frame: Control) -> bool:
+	var rect := control.get_global_rect()
+	var bounds := frame.get_global_rect()
+	return rect.position.x >= bounds.position.x - 1.0 \
+		and rect.position.y >= bounds.position.y - 1.0 \
+		and rect.end.x <= bounds.end.x + 1.0 \
+		and rect.end.y <= bounds.end.y + 1.0
+
+
+func _scrolls(node: Node) -> Array[ScrollContainer]:
+	var found: Array[ScrollContainer] = []
+	if node is ScrollContainer:
+		found.append(node)
+	for child in node.get_children():
+		found.append_array(_scrolls(child))
+	return found
+
+
+func _rich_labels(node: Node) -> Array[RichTextLabel]:
+	var found: Array[RichTextLabel] = []
+	if node is RichTextLabel:
+		found.append(node)
+	for child in node.get_children():
+		found.append_array(_rich_labels(child))
+	return found
+
+
+func _button_containing(node: Node, snippet: String) -> Button:
+	if node is Button and str((node as Button).text).contains(snippet):
+		return node
+	for child in node.get_children():
+		var found := _button_containing(child, snippet)
+		if found != null:
+			return found
+	return null
 
 
 func _check_page_layout(main: Control) -> void:

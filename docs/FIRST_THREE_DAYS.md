@@ -65,7 +65,7 @@ Three ways to answer him. None of them explains the eyes. None of them spends an
 
 If they mention the eyes:
 
-**Innkeeper:** "Snow shows you things. Eat."
+**Innkeeper:** "The snow shows you things. Eat."
 
 **Seren:** "I didn't see anyone else on the step." A pause. "That isn't the same as saying you didn't."
 
@@ -75,15 +75,15 @@ He smokes, then comes to the other matter himself.
 
 **Innkeeper:** "You with the boy who lost the horses? He came in yesterday, half frozen, talking like the hill took them on purpose."
 
-Whatever they answer, the truth is available: they are not with him. They had companions, not a string of horses. The innkeeper accepts that without warmth and without suspicion played as a joke.
+Whatever they answer, the truth is available: they are not with him. They had companions of their own, and they hope those people found shelter. The innkeeper accepts that without warmth and without suspicion played as a joke. He does not explain that "boy" means a young man. That is clear when the stablehand comes in at supper.
 
-**Innkeeper:** "Then we've two lots of missing. Yours, and his. Storm doesn't care which."
+**Innkeeper:** "Then we've two lots missing. Your people, and his horses."
 
-He taps the chair arm.
+He asks whether they have any coin. They don't. "Thought as much." Then the bed.
 
-**Innkeeper:** "You can have the bed by the kitchen. In the morning you'll help, if you want to keep it. I run the house. You don't."
+**Innkeeper:** "You can have the bed by the kitchen. Help around the place, if you want to keep it."
 
-That is the bargain. It is not a contract negotiation. If they thank him again, he waves the spoon of the sentence away.
+That is the bargain. It is not a contract negotiation, and he does not stop to announce that the house is his. If they thank him, he points them at the soup or the bed. He does not make a speech of it.
 
 **Seren**, when the innkeeper has turned to his pipe: "I'll sit a little longer. In case the cold comes back."
 

@@ -3,29 +3,29 @@
     "chickens": {
       "label": "Feed the chickens",
       "hours": 1,
-      "result": "The birds complain, then eat. The innkeeper nods once, as if the day is allowed to continue."
+      "result": "The birds complain, then eat. The innkeeper gives you a short nod. For chickens, that counts as thanks."
     },
     "hay": {
       "label": "Replenish their hay",
       "hours": 1,
-      "result": "Dry grass, and a coop that smells like a normal morning. Your hands remember this kind of work."
+      "result": "Dry hay, and a coop that smells like an ordinary morning. After the snow, ordinary is a comfort."
     },
     "sweep": {
       "label": "Sweep the front room",
       "hours": 1,
-      "result": "Ash, grit, and a little melted snow. The room looks more like a room when you finish."
+      "result": "Ash, grit, and a little melted snow. When you finish, the room looks more like a place people sit."
     },
     "sit_seren": {
       "label": "Sit with Seren",
       "hours": 0,
       "flag": "sat_with_seren",
-      "result": "She is reading at the side table. You sit. She does not make it a lesson. After a while she says, \"The fire's the useful part.\""
+      "result": "She is reading at the side table. You sit. She doesn't turn it into a lesson. After a while she says, \"The fire's the useful part.\""
     },
     "merchant": {
       "label": "Look at the merchant's pack",
       "hours": 0,
       "flag": "saw_ordinary_wares",
-      "result": "Thread, salt, nails, dried fruit, and a mended buckle. He smiles when you ask if that is all. \"Strange how? Most things are strange if you need them badly enough.\""
+      "result": "Thread, salt, nails, dried fruit, and a mended buckle. You ask if that's all. He smiles. \"Strange how? Most things are strange if you need them badly enough.\""
     },
     "cat": {
       "label": "Offer the cat your hand",
@@ -38,44 +38,44 @@
       "hours": 0,
       "requires": "cat_refused",
       "flag": "cat_dish",
-      "result": "You leave the dish and turn your back. Later it is empty. She is still facing the wall, as if you had nothing to do with it."
+      "result": "You set the dish down and turn your back. Later it is empty. She is still facing the wall, as if you had nothing to do with it."
     },
     "clean": {
       "label": "Clean the inn",
       "hours": 2,
-      "result": "It takes longer than a sweep. He does not make a speech about it. The floor is dry."
+      "result": "It takes longer than a sweep. He doesn't make a fuss. The floor is dry, and that seems to be the point."
     },
     "look_stranger": {
       "label": "Look for the person in the gallery",
       "hours": 1,
       "flag": "missed_stranger",
-      "result": "The gallery is empty. So is the turn of the corridor. The locked door is still locked. You do not find them. Tomorrow is not closed."
+      "result": "The gallery is empty. So is the turn of the corridor. The locked door is still locked. You don't find them. You can look again tomorrow."
     },
     "horses": {
       "label": "Search the yard with the stablehand",
       "hours": 4,
       "requires": "yard_open",
       "flag": "searched_horses",
-      "result": "You walk the yard and the first turn of the track. The snow has kept what it took. He thanks you for coming out. The horses are not here, and he does not pretend they are."
+      "result": "You walk the yard with him, and the first bend of the track. The snow has filled in whatever marks were there. He thanks you for coming out. The horses aren't here, and he doesn't pretend they are."
     }
   },
   "beats": {
     "prologue_snow": {
       "title": "The snow",
       "lines": [
-        "Wind. No path. The cold has moved from your coat into your teeth.",
-        "You were with the others. Then the snow thickened, and you were not.",
-        "A shape that might be a tree. Then eyes, violet, level with a standing person, steady in a way the snow is not. They do not blink when the flakes hit them."
+        "The wind has taken the path. The cold has got through your coat and into your teeth.",
+        "You were with the others. Then the snow closed in, and they were gone.",
+        "Something ahead might be a tree. Then you see eyes. Violet, about the height of a person standing, and steadier than the snow. They don't blink when the flakes hit them."
       ],
       "choices": [
-        {"id": "walk", "label": "You take a step. Toward them, or away. The snow does not care which.", "next": "prologue_eyes"}
+        {"id": "walk", "label": "Take a step. You couldn't say if it's toward them or away.", "next": "prologue_eyes"}
       ]
     },
     "prologue_eyes": {
       "title": "The eyes",
       "lines": [
-        "They are still there. You cannot see a face around them, or a body the storm will agree to show you.",
-        "Nobody is here to tell you what they are. The snow is already at your knees."
+        "They're still there. You can't make out a face, or a body the storm will let you see.",
+        "There's no one with you to ask. The snow is already at your knees."
       ],
       "choices": [
         {"id": "ask", "label": "What are you?", "traits": {"curiosity": 1}, "flag": "eyes_ask", "next": "prologue_collapse"},
@@ -86,8 +86,8 @@
     "prologue_collapse": {
       "title": "The snow",
       "lines": [
-        "The eyes do not answer. Or the wind takes the answer.",
-        "You take one more step. It does not matter which way. The snow comes up."
+        "The eyes don't answer. If they do, the wind takes it.",
+        "You manage one more step. You don't know which way. Then the snow comes up over you."
       ],
       "choices": [
         {"id": "collapse", "label": "The cold closes over you.", "next": "day1_hands", "phase": "morning"}
@@ -96,73 +96,80 @@
     "day1_hands": {
       "title": "The fire",
       "lines": [
-        "Heat on one side of your face. Wool. The smell of broth and pipe smoke.",
-        "Someone is kneeling, both hands around one of yours, working the fingers as if counting them back. Her voice is quiet and exact.",
+        "Heat on one side of your face. Wool. Broth, and pipe smoke.",
+        "A pair of soft hands holds yours, gently rubbing warmth back into your fingers.",
+        "She's kneeling beside you. Her voice stays quiet.",
         "Seren: \"There you are. Don't sit up yet. Your hands are still colder than the bowl.\"",
-        "She does not ask who you are. She watches the colour in your fingers."
+        "She doesn't ask your name. She watches the colour in your fingers."
       ],
       "choices": [
-        {"id": "withdraw", "label": "Draw your hands back. You can warm them yourself.", "traits": {"independence": 1}, "flag": "hands_withdraw", "next": "day1_tell"},
-        {"id": "accept", "label": "Let her continue. The cold is still in the bones.", "traits": {"vulnerability": 1}, "flag": "hands_accept", "next": "day1_tell"},
+        {"id": "withdraw", "label": "Pull your hands back. You can warm them yourself.", "traits": {"independence": 1}, "flag": "hands_withdraw", "next": "day1_tell"},
+        {"id": "accept", "label": "Leave your hands where they are. You're still too cold to manage.", "traits": {"vulnerability": 1}, "flag": "hands_accept", "next": "day1_tell"},
         {"id": "warm", "label": "\"If you're counting, I've still got all of them.\"", "traits": {"warmth": 1}, "flag": "hands_warm", "next": "day1_tell"}
       ]
     },
     "day1_tell": {
       "title": "The fire",
       "extra_if": [
-        {"flag": "hands_withdraw", "lines": ["She lets go at once. She does not look offended. She looks precise."]},
-        {"flag": "hands_accept", "lines": ["She keeps on, as if the cold were a task she has not finished."]},
-        {"flag": "hands_warm", "lines": ["The corner of her mouth moves. She goes back to the fingers."]}
+        {"flag": "hands_withdraw", "lines": ["She lets go at once. She doesn't look hurt. She just stops."]},
+        {"flag": "hands_accept", "lines": ["She keeps on, patient, as if the cold is a job she hasn't finished."]},
+        {"flag": "hands_warm", "lines": ["The corner of her mouth moves. She goes back to your fingers."]}
       ],
       "lines": [
-        "The innkeeper sets a bowl where you can reach it. He looks you over the way he would look at a shutter.",
+        "The innkeeper sets a bowl where you can reach it. He looks you over once, checking you're in one piece.",
         "Innkeeper: \"You're at the Last Inn. Soup's hot. That's the important part.\"",
-        "You thank him and ask where you are. He sits. The pipe takes a moment.",
-        "Innkeeper: \"I just said. Mountains ate the road. You're lucky the door was still downhill of you.\"",
-        "Seren sits back on her heels, giving you the bowl and not quite leaving.",
+        "You thank him, and you ask where this is. He sits. The pipe takes a moment.",
+        "Innkeeper: \"I just said. The mountains took the road. You're lucky the door was still downhill of you.\"",
+        "Seren sits back on her heels. She gives you the bowl, and she doesn't quite leave.",
         "Seren: \"I found you against the step. Or the step found you. You weren't answering.\"",
-        "He asks how you came to be in his snow."
+        "He asks how you came to be out in his snow."
       ],
       "choices": [
         {"id": "companions", "label": "The storm split you from your companions.", "flag": "told_companions", "next": "day1_horses"},
-        {"id": "struggle", "label": "The cold, no path, and a door you almost missed.", "flag": "told_struggle", "next": "day1_horses"},
+        {"id": "struggle", "label": "You were lost in the cold, and you nearly missed the door.", "flag": "told_struggle", "next": "day1_horses"},
         {"id": "eyes", "label": "Violet eyes, watching, and then nothing.", "flag": "told_eyes", "next": "day1_horses"}
       ]
     },
     "day1_horses": {
       "title": "The fire",
       "extra_if": [
-        {"flag": "told_eyes", "lines": ["Seren goes still. She does not offer a theory.", "Innkeeper: \"Snow shows you things. Eat.\"", "Seren: \"I didn't see anyone else on the step.\" A pause. \"That isn't the same as saying you didn't.\""]}
+        {"flag": "told_eyes", "lines": ["Seren goes still. She doesn't offer a theory.", "Innkeeper: \"The snow shows you things. Eat.\"", "Seren: \"I didn't see anyone else on the step.\" A pause. \"That isn't the same as saying you didn't.\""]}
       ],
       "lines": [
-        "He smokes, then comes to the other matter himself.",
+        "He smokes for a moment, then comes to the other matter himself.",
         "Innkeeper: \"You with the boy who lost the horses? He came in yesterday, half frozen, talking like the hill took them on purpose.\"",
-        "He says boy the way he says lad. The stablehand is a young man, not a child.",
-        "You are not with him. You had companions, not a string of horses.",
-        "Innkeeper: \"Then we've two lots of missing. Yours, and his. Storm doesn't care which.\""
+        "You shake your head. You're not with him. You had companions of your own. You can only hope they've found shelter from the storm.",
+        "Innkeeper: \"Then we've two lots missing. Your people, and his horses. Storm didn't sort them out for us.\""
       ],
       "choices": [
-        {"id": "onward", "label": "You let that stand. Two worries, not one.", "next": "day1_bargain"}
+        {"id": "onward", "label": "Nod. His horses and your companions are two different worries.", "next": "day1_bargain"}
       ]
     },
     "day1_bargain": {
       "title": "The fire",
       "lines": [
         "He taps the arm of the chair.",
-        "Innkeeper: \"You can have the bed by the kitchen. In the morning you'll help, if you want to keep it. I run the house. You don't.\""
+        "Innkeeper: \"Have you any coin?\"",
+        "You tell him you haven't.",
+        "Innkeeper: \"Thought as much.\"",
+        "Innkeeper: \"You can have the bed by the kitchen. Help around the place, if you want to keep it.\""
       ],
       "choices": [
-        {"id": "grateful", "label": "Thank him, and mean the work as well as the bed.", "traits": {"warmth": 1}, "flag": "bargain_grateful", "next": "day1_stay"},
-        {"id": "own_feet", "label": "You'll take the bed. You'd rather not owe the house a new shape.", "traits": {"independence": 1}, "flag": "bargain_independent", "next": "day1_stay"},
+        {"id": "grateful", "label": "Thank him for the bed, and for the chance to earn it.", "traits": {"warmth": 1}, "flag": "bargain_grateful", "next": "day1_stay"},
+        {"id": "own_feet", "label": "Accept the bed. At least you can help in return.", "traits": {"independence": 1}, "flag": "bargain_independent", "next": "day1_stay"},
         {"id": "joke", "label": "\"Bed by the kitchen. If I vanish, look in the soup.\"", "traits": {"defiance": 1, "warmth": 1}, "flag": "bargain_joke", "next": "day1_stay"}
       ]
     },
     "day1_stay": {
       "title": "The fire",
+      "extra_if": [
+        {"flag": "bargain_grateful", "lines": ["He nods, short, and tips his chin at the bowl. \"Eat while it's hot. Bed's through there, by the kitchen.\""]},
+        {"flag": "bargain_independent", "lines": ["He takes that without fuss. \"Help when you're able. Bed's by the kitchen.\""]},
+        {"flag": "bargain_joke", "lines": ["He huffs. It might be a laugh. \"Eat first. Then the bed.\""]}
+      ],
       "lines": [
-        "If you thank him again, he waves it off.",
-        "Seren, when he has turned back to his pipe: \"I'll sit a little longer. In case the cold comes back.\"",
-        "She says it as a practical offer. It asks nothing else of you."
+        "Seren, once he has turned back to his pipe: \"I'll sit a little longer. In case the cold comes back.\"",
+        "She says it plainly. She is offering to stay. That is all."
       ],
       "choices": [
         {"id": "stay", "label": "Let her sit.", "flag": "seren_stayed", "open_clock": true},
@@ -174,34 +181,34 @@
       "clock": true,
       "hours": 4,
       "lines": [
-        "You are not steady yet. He points at a short board: the birds, their hay, the front room.",
-        "The hill is still too hard for anything braver. Resting is a way to spend the hours.",
-        "Seren is at a side table with a book. Sitting with her is talk. It does not spend the afternoon."
+        "You're still shaky from the cold. He points you at a short list: the birds, their hay, the front room.",
+        "The hill is still too rough for anything else. Resting is a fair way to spend the hours.",
+        "Seren is at a side table with a book. You can sit with her. That isn't a chore."
       ],
       "around": [
-        "Seren — reading, and not hiding it.",
-        "The innkeeper — in his chair, pipe going, the house still his."
+        "Seren — reading, in no hurry to hide the book.",
+        "The innkeeper — in his chair, pipe going."
       ],
       "activities": ["chickens", "hay", "sweep", "sit_seren"]
     },
     "day1_evening": {
       "title": "Supper",
       "lines": [
-        "The stablehand comes in late, snow in his hair, too embarrassed to take the best chair. He talks to the table rather than to a face.",
+        "A young man comes in late, snow in his hair. This is the one the innkeeper called a boy. He is too embarrassed to take the best chair, and he talks to the table rather than to a face.",
         "Stablehand: \"I shouldn't have brought them up the track. I know that. I knew it when the snow changed.\"",
         "Innkeeper: \"Eat. The horses aren't in the soup.\"",
-        "Seren passes the bread. She does not crowd him.",
+        "Seren passes the bread. She doesn't crowd him.",
         "Seren: \"Listening isn't foolish. Going out again tonight would be.\"",
-        "He accepts that from her more easily than a speech. The innkeeper says the yard is not possible yet. Not while you can still see your breath in the kitchen."
+        "He nods at that, easier than if it had been a lecture. The innkeeper says the yard isn't possible yet. You can still see your breath in the kitchen."
       ],
       "around": [
-        "The stablehand — late, earnest, sorry.",
-        "Seren — she answered him before you did.",
-        "The innkeeper — feeding the table, not the argument."
+        "The stablehand — late, earnest, and sorry about the horses.",
+        "Seren — she passes the bread and answers him gently.",
+        "The innkeeper — keeping the table fed."
       ],
       "choices": [
-        {"id": "promise", "label": "You'll help him look, when the innkeeper says the yard is possible.", "flag": "promise_search", "open_clock": true},
-        {"id": "quiet", "label": "Say nothing. You have both lost someone to the same snow. That is enough for one night.", "flag": "quiet_supper", "open_clock": true}
+        {"id": "promise", "label": "Tell him you'll help look, once the innkeeper says the yard is safe.", "flag": "promise_search", "open_clock": true},
+        {"id": "quiet", "label": "Say nothing. You've both lost something to this snow. That's enough for tonight.", "flag": "quiet_supper", "open_clock": true}
       ]
     },
     "day2_morning": {
@@ -209,17 +216,17 @@
       "clock": true,
       "hours": 2,
       "lines": [
-        "The cat is on a shelf by the innkeeper's chair. She allows him. She will not look at you.",
-        "A man shakes snow off a canvas pack and greets the innkeeper like repeating weather.",
+        "A cat is on the shelf by the innkeeper's chair. She allows him. She will not look at you.",
+        "A man shakes snow off a canvas pack and greets the innkeeper the way you greet someone you see every week.",
         "Merchant: \"You still here, then?\"",
         "Innkeeper: \"Where else.\"",
         "Merchant, to you: \"And you're new. Did the hill mean to drop you, or was it an accident?\"",
-        "What he is selling is ordinary. Thread, salt, nails, dried fruit, a mended buckle."
+        "What he's selling is ordinary. Thread, salt, nails, dried fruit, a mended buckle."
       ],
       "around": [
-        "The cat — on the shelf. She has not chosen you.",
-        "The merchant — a visit, not a resident.",
-        "The innkeeper — scratching her chin without comment."
+        "The cat — on the shelf. She hasn't decided you're worth a look.",
+        "The merchant — visiting. He doesn't live here.",
+        "The innkeeper — scratching her chin, and not making a point of it."
       ],
       "activities": ["chickens", "hay", "merchant", "cat", "dish"]
     },
@@ -227,59 +234,64 @@
       "title": "Afternoon",
       "hours": 4,
       "lines": [
-        "A woman arrives in a worn cloak, snow on the shoulders. She stands like someone who has spent years being listened to, and she does not explain why. She gives her name, and no rank with it. Mirelle.",
-        "She asks for a place out of the wind, not for pity.",
+        "A woman comes in wearing a worn cloak, snow still on the shoulders. She stands very straight, and she doesn't explain herself. She gives her name, and nothing with it. Mirelle.",
+        "She asks for somewhere out of the wind. She doesn't ask anyone to fuss.",
         "The innkeeper gives her the bench nearest the corridor. The corridor ends at a locked door.",
-        "You try the handle later. It does not move. There is no second try, and nothing in the room invites one.",
+        "Later you try the handle. It doesn't move. You leave it.",
         "Innkeeper: \"Storage. Nothing in there you need. Leave it.\""
       ],
       "around": [
-        "Mirelle — she gave the name, and nothing that would explain the cloak.",
+        "Mirelle — a name, and a wet cloak. That's all she's offered.",
         "The cat — once, she stares down that corridor and will not be carried toward it.",
-        "The innkeeper — he has said the door is not your business."
+        "The innkeeper — the door, he has said, is not your business."
       ],
       "activities": ["clean"],
       "choices": [
         {"id": "fire", "label": "Offer her the fire.", "flag": "mirelle_fire", "open_clock": true},
         {"id": "cloak", "label": "Offer a hook for the cloak, and leave it at that.", "flag": "mirelle_cloak", "open_clock": true},
-        {"id": "space", "label": "Leave her the bench and the quiet.", "flag": "mirelle_space", "open_clock": true}
+        {"id": "space", "label": "Leave her the bench, and the quiet.", "flag": "mirelle_space", "open_clock": true}
       ]
     },
     "day2_evening": {
       "title": "Supper",
+      "extra_if": [
+        {"flag": "mirelle_fire", "lines": ["Mirelle has her cloak on a chair near the fire. She nods when she catches your eye. \"It can drip. I'll take the heat.\""]},
+        {"flag": "mirelle_cloak", "lines": ["Her cloak is on the hook. She doesn't mention it. She doesn't need to."]},
+        {"flag": "mirelle_space", "lines": ["She still has the bench, and the quiet you left her. She seems glad of both."]}
+      ],
       "lines": [
-        "Five people, and a cat who stays on the shelf.",
-        "Mirelle eats neatly and watches the door. Seren asks one polite question and accepts a short answer.",
+        "Five of you at the table, and the cat still on her shelf.",
+        "Mirelle eats neatly and watches the door. Seren asks one polite question, and she accepts the short answer.",
         "Mirelle: \"A traveller. The same as half this room. The storm was enough.\"",
         "Seren: \"That's fair. The fire's the main fact tonight.\"",
-        "The innkeeper and Seren correct each other about the salt, mildly, the way people do when they already know the kitchen. They are not performing it for you."
+        "The innkeeper tells Seren the soup is too pale. She tells him the salt is in the wrong crock. Neither of them is performing it for you."
       ],
       "around": [
-        "Mirelle — the bench that sees the door.",
-        "Seren — she does not sit in Mirelle's line of sight. Mirelle notices, and says thank you once.",
-        "The merchant — gone before the meal, or dozing like a man who does not live here."
+        "Mirelle — the bench that faces the door.",
+        "Seren — she doesn't sit in Mirelle's line of sight. Mirelle notices, and says thank you once.",
+        "The merchant — gone before the meal. If he's still in the house, he isn't at the table."
       ],
       "choices": [
-        {"id": "supper", "label": "Eat, and let the table be a table.", "open_clock": true}
+        {"id": "supper", "label": "Eat, and let the others have the table.", "open_clock": true}
       ]
     },
     "day2_night": {
       "title": "Night",
       "lines": [
-        "Footsteps. Once. They pass the locked door and stop.",
-        "They are not clearly inside or outside. Nobody answers when the house is quiet enough to hear a reply.",
+        "Footsteps. Just once. They pass the locked door and stop.",
+        "You can't tell whether they're in the corridor or out in the snow. No one answers, though the house is quiet enough that you would have heard.",
         "You do not see who made them."
       ],
       "choices": [
         {"id": "listen", "label": "Get up and listen.", "flag": "rose_for_footsteps", "also": ["heard_footsteps"], "open_clock": true},
-        {"id": "bed", "label": "Stay in bed. You have still heard them.", "flag": "heard_footsteps", "open_clock": true}
+        {"id": "bed", "label": "Stay in bed. You've heard them either way.", "flag": "heard_footsteps", "open_clock": true}
       ]
     },
     "day3_held": {
       "title": "Night",
       "lines": [
-        "You keep your companions' names. The three go on disagreeing, which is its own kind of news.",
-        "They are still not the people you lost. The road they describe does not behave like an ordinary road."
+        "You keep your companions' names to yourself. The three go on disagreeing. Even that tells you the road was wrong.",
+        "They are still not the people you lost. The road they're describing doesn't sound like an ordinary road."
       ],
       "choices": [
         {"id": "end_night", "label": "Let them eat.", "open_clock": true}
@@ -291,17 +303,17 @@
       "hours": 2,
       "on_enter": ["yard_open"],
       "extra_if": [
-        {"flag": "cat_dish", "lines": ["The cat is one shelf farther along. She still does not come to your hand. She is no longer pretending you are furniture."]}
+        {"flag": "cat_dish", "lines": ["The cat has moved one shelf nearer the room. She still won't come to your hand. She isn't pretending you aren't there."]}
       ],
       "lines": [
-        "The house is louder. Laundry, the birds, the innkeeper in a practical mood.",
-        "Seren is readable. Mirelle is up early, as if sleep were a duty she has already finished.",
-        "The yard is only bad, not blinding. The innkeeper says a careful walk out there will not kill you."
+        "The house is louder this morning. There's laundry, the birds, and the innkeeper already moving.",
+        "Seren has a book open where you can find her. Mirelle is up before you, her cloak folded, as if she's been awake a while.",
+        "The yard is bad, not blinding. The innkeeper says a careful walk out there won't kill you."
       ],
       "around": [
-        "Seren — in, with a book and an eye on the door.",
-        "Mirelle — awake, and not explaining the habit.",
-        "The stablehand — in the yard, if you mean to go."
+        "Seren — easy to find, a book open.",
+        "Mirelle — already up. She doesn't remark on it.",
+        "The stablehand — out in the yard, if you mean to go."
       ],
       "activities": ["chickens", "hay"]
     },
@@ -310,52 +322,52 @@
       "clock": true,
       "hours": 4,
       "lines": [
-        "A shoulder. A boot. A face at the turn of the gallery, gone before a conversation can start. They look spent.",
-        "If you follow, you get one sentence, and then the corridor is empty.",
+        "A shoulder. A boot. A face at the turn of the gallery, gone before you can say anything. They look tired.",
+        "You follow. You get one sentence, and then the corridor is empty.",
         "\"If you're checking the cupboards, they're not mine. Snow's bad for questions.\"",
-        "They do not give you a name. They do not go near the locked door. The footsteps of last night are still nobody's."
+        "They don't give you a name. They don't go near the locked door. You still don't know who walked the corridor last night."
       ],
       "around": [
-        "The innkeeper — people come and go, he says, if you ask. He does not give you a name.",
-        "Seren — she does not supply one either."
+        "The innkeeper — if you ask, he says people come and go. He doesn't give you a name.",
+        "Seren — she doesn't supply one either."
       ],
       "activities": ["look_stranger", "horses", "clean"]
     },
     "day3_evening": {
       "title": "Supper",
       "lines": [
-        "Supper is ordinary on purpose. People pass bread.",
-        "The person from the gallery is not at the table.",
-        "You can say you saw someone. The innkeeper says people come and go. That is the whole of it."
+        "Supper is ordinary, and that's a kindness after the day. People pass bread.",
+        "The person from the gallery isn't at the table.",
+        "If you say you saw someone, the innkeeper says people come and go. He leaves it there."
       ],
       "choices": [
-        {"id": "sit", "label": "Let it sit.", "flag": "left_the_glimpse", "open_clock": true},
-        {"id": "ask", "label": "Ask once more. Accept the short answer.", "flag": "asked_about_glimpse", "open_clock": true}
+        {"id": "sit", "label": "Leave it. Don't ask again tonight.", "flag": "left_the_glimpse", "open_clock": true},
+        {"id": "ask", "label": "Ask once more, and take the short answer.", "flag": "asked_about_glimpse", "open_clock": true}
       ]
     },
     "day3_night": {
       "title": "Night",
       "lines": [
-        "Three adventurers arrive, stamping, loud with cold, glad of the door. They are not your companions. You would know the voices.",
-        "They talk over each other. One saw lights. One saw nothing and is annoyed at the first. One thinks they lost an hour between two trees.",
-        "None of it matches cleanly. The innkeeper feeds them and does not sort the argument.",
-        "Seren holds the two stories without forcing them to agree. Mirelle asks which track, in the tone of someone who has led people in bad weather, and does not say why she asks well.",
+        "Three adventurers come in stamping snow off their boots, loud with the cold, glad of the door. They are not your companions. You would know the voices.",
+        "They talk over one another. One saw lights. One saw nothing, and is annoyed about the lights. One thinks they lost an hour between two trees.",
+        "None of the stories fit together. The innkeeper feeds them and lets them argue.",
+        "Seren listens to both accounts and doesn't force them to agree. Mirelle asks which track. The question is precise, and she doesn't say why it comes so easily.",
         "The cat leaves the shelf when the noise starts."
       ],
       "choices": [
         {"id": "ask_party", "label": "Ask if they saw anyone from your party.", "flag": "asked_the_trio", "next": "day3_answer"},
-        {"id": "listen", "label": "Listen, and do not spend your companions' names yet.", "flag": "heard_the_trio", "next": "day3_held"}
+        {"id": "listen", "label": "Listen, and keep your companions' names to yourself for now.", "flag": "heard_the_trio", "next": "day3_held"}
       ]
     },
     "day3_answer": {
       "title": "Night",
       "lines": [
-        "The answer is not a clean no.",
+        "It isn't a clean no.",
         "\"Not that we could swear to.\"",
-        "Hope stays. Certainty does not arrive. The storm is still on the road, and it is not behaving like weather that intends to finish."
+        "So you can still hope. You just can't be sure. The storm is still on the road, and it doesn't feel finished."
       ],
       "choices": [
-        {"id": "end_night", "label": "Let them eat. The night has done what it came to do.", "open_clock": true}
+        {"id": "end_night", "label": "Let them eat. You've heard enough for tonight.", "open_clock": true}
       ]
     }
   }

@@ -3,42 +3,54 @@ extends RefCounted
 ## Presents the snowstorm opening. The legacy week has its own view.
 
 
-static func render(host: Node, content: VBoxContainer) -> void:
+static func render(host: Node, story: VBoxContainer, actions: VBoxContainer) -> void:
 	var data := OpeningFlow.beat(GameManager.beat)
-	content.add_child(InnTheme.label(str(data.get("title", "The Last Inn")), 28, InnTheme.CREAM))
-	content.add_child(InnTheme.label(GameManager.trait_line(), 14, InnTheme.MUTED))
+	story.add_child(InnTheme.label(str(data.get("title", "The Last Inn")), 26, InnTheme.CREAM))
+	story.add_child(InnTheme.label(GameManager.trait_line(), 14, InnTheme.MUTED))
 	if GameManager.hours_budget > 0:
-		content.add_child(InnTheme.label("Hours left %d of %d. You do not have to spend them." % [GameManager.hours_left, GameManager.hours_budget], 16, InnTheme.GOLD))
+		story.add_child(InnTheme.label("%d of %d hours left. You don't have to use them all." % [GameManager.hours_left, GameManager.hours_budget], 16, InnTheme.GOLD))
 	for line in OpeningFlow.visible_lines(GameManager.beat):
-		content.add_child(InnTheme.body(line))
+		story.add_child(InnTheme.body(line))
 	for note in GameManager.activity_notes:
-		content.add_child(InnTheme.body(note))
+		story.add_child(InnTheme.body(note))
 	var around: Array = data.get("around", [])
 	if not around.is_empty():
 		var box := InnTheme.vbox(6)
-		box.add_child(InnTheme.label("Who's around?", 22, InnTheme.GOLD))
+		box.add_child(InnTheme.label("Who's around?", 20, InnTheme.GOLD))
 		for line in around:
 			box.add_child(InnTheme.body(str(line)))
 		var panel := InnTheme.card()
 		panel.add_child(box)
-		content.add_child(panel)
+		story.add_child(panel)
 	if not GameManager.clock_open:
-		for raw in data.get("choices", []):
-			if typeof(raw) != TYPE_DICTIONARY:
-				continue
-			var choice: Dictionary = raw
-			var button := InnTheme.button(str(choice.get("label", "Continue")))
-			button.pressed.connect(host.on_opening_choice.bind(str(choice.get("id", ""))))
-			content.add_child(button)
+		_choices(host, actions, data.get("choices", []))
 		return
-	_activities(host, content, data.get("activities", []))
+	_activities(host, actions, data.get("activities", []))
 
 
-static func _activities(host: Node, content: VBoxContainer, listed: Array) -> void:
+static func _choices(host: Node, actions: VBoxContainer, listed: Array) -> void:
+	var box := InnTheme.vbox(8)
+	var any := false
+	for raw in listed:
+		if typeof(raw) != TYPE_DICTIONARY:
+			continue
+		any = true
+		var choice: Dictionary = raw
+		var button := InnTheme.button(str(choice.get("label", "Continue")))
+		button.pressed.connect(host.on_opening_choice.bind(str(choice.get("id", ""))))
+		box.add_child(button)
+	if not any:
+		return
+	var panel := InnTheme.card()
+	panel.add_child(box)
+	actions.add_child(panel)
+
+
+static func _activities(host: Node, actions: VBoxContainer, listed: Array) -> void:
 	if listed.is_empty():
 		return
 	var box := InnTheme.vbox(8)
-	box.add_child(InnTheme.label("What you can do", 22, InnTheme.GOLD))
+	box.add_child(InnTheme.label("What you can do", 20, InnTheme.GOLD))
 	var any := false
 	for activity_id in listed:
 		var spec := OpeningFlow.activity(str(activity_id))
@@ -60,4 +72,4 @@ static func _activities(host: Node, content: VBoxContainer, listed: Array) -> vo
 		return
 	var panel := InnTheme.card()
 	panel.add_child(box)
-	content.add_child(panel)
+	actions.add_child(panel)

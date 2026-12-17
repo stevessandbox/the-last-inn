@@ -250,11 +250,11 @@ func header_status() -> String:
 func epilogue_lines() -> PackedStringArray:
 	if mode == Mode.OPENING:
 		var opening: PackedStringArray = []
-		opening.append("Three nights in from the snow. Your companions are still missing.")
-		opening.append("The innkeeper still runs the house. You have a bed by the kitchen because you are willing to help, not because the inn is yours.")
-		opening.append("Whatever watched you in the storm has not explained itself. The footsteps have not acquired an owner. The locked door is still locked.")
+		opening.append("Three nights on from the snow. Your companions are still missing, and you still hope they found a door of their own.")
+		opening.append("The innkeeper still runs the house. You have the bed by the kitchen, and work to do for it.")
+		opening.append("Whatever watched you in the storm has not explained itself. You never saw who walked past the locked door. The door is still locked.")
 		opening.append("The three who came in from the road are not the people you lost. They could not swear they had seen them.")
-		opening.append("This is the start of the stay, not the end of it.")
+		opening.append("This is the beginning of the stay.")
 		return opening
 	var lines: PackedStringArray = []
 	lines.append("%d nights on the frontier. The door still opens." % campaign_days)
@@ -544,7 +544,7 @@ func _opening_primary_label() -> String:
 			return "Stay for the night"
 		Phase.NIGHT:
 			if day >= 3:
-				return "Leave the night"
+				return "End the night"
 			return "Morning"
 		Phase.EPILOGUE:
 			return "Return to the door"

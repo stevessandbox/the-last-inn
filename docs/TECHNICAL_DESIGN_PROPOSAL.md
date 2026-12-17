@@ -130,7 +130,7 @@ The clock, the order, and the rule that an unanswered scene holds the period are
 - `DialogueManager` ordering: earliest unfinished beat, then a quiet fallback.
 - `GameEffects` and `Conditions`: gold-style costs, stats, flags, and required or forbidden flags. The effect names can stay even if "gold" stops meaning the player's purse.
 - Save and load of a single dictionary. Bump the version when the saved shape changes, so a prototype ledger is refused instead of half-applied.
-- The screen shell: day header, scrolling scene, choices, save, load. Replace the sentences. Keep the layout pattern.
+- The screen shell: day header, scene text, choices, save, load. Scene text may scroll when it is genuinely long. Choices sit beside it, and the window lays out in its own pixels rather than magnifying a 720p canvas. Replace the sentences.
 - The smoke scene as a harness. Change its expectations in the same pass as the content, not before.
 
 Relationship numbers from 0 to 100 can stay in `CharacterManager`. They are a reusable meter. They are a poor substitute for memory. Flags should carry continuity. Stats can tint how someone speaks. A later scene should not treat a high affection total as if a specific promise was made.

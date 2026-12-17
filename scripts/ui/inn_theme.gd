@@ -33,7 +33,7 @@ static func button(text: String, align_left: bool = true) -> Button:
 	control.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	control.clip_text = false
 	control.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	control.custom_minimum_size = Vector2(0, 46)
+	control.custom_minimum_size = Vector2(0, 40)
 	control.add_theme_font_size_override("font_size", 16)
 	control.add_theme_color_override("font_color", CREAM)
 	control.add_theme_color_override("font_hover_color", CREAM)
@@ -80,7 +80,7 @@ static func vbox(separation: int = 10) -> VBoxContainer:
 static func card() -> PanelContainer:
 	var panel := PanelContainer.new()
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	panel.add_theme_stylebox_override("panel", box(PANEL, PANEL_BORDER, 8, 16))
+	panel.add_theme_stylebox_override("panel", box(PANEL, PANEL_BORDER, 8, 12))
 	return panel
 
 
