@@ -37,6 +37,7 @@ const _PATHS := {
 
 var _front: TextureRect
 var _back: TextureRect
+var _ambient: Control
 var _vignette: ColorRect
 var _eyelid: ColorRect
 var _black: ColorRect
@@ -60,6 +61,11 @@ func _ready() -> void:
 	_front = _plate()
 	add_child(_back)
 	add_child(_front)
+	var ambient_script: Script = load("res://scripts/ui/ambient_layer.gd")
+	_ambient = ambient_script.new()
+	_ambient.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_ambient.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_ambient)
 	_vignette = ColorRect.new()
 	_vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_vignette.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -144,6 +150,18 @@ func begin_blink() -> bool:
 		return false
 	_start_cover(0.0, float(TIMING["blink_close"]), false)
 	return true
+
+
+func ambient_scene() -> String:
+	if _ambient == null:
+		return ""
+	return str(_ambient.call("scene_id"))
+
+
+func ambient_token() -> int:
+	if _ambient == null:
+		return 0
+	return int(_ambient.call("effect_token"))
 
 
 func is_covering() -> bool:
@@ -388,6 +406,8 @@ func _show_still(id: String) -> void:
 	_back.scale = Vector2.ONE
 	_front.material = null
 	_back.material = null
+	if id != "hold" and id != "apart" and _ambient != null:
+		_ambient.call("clear")
 	if _eyelid != null:
 		_eyelid.visible = false
 
@@ -400,6 +420,8 @@ func _show_wake(id: String, openness: float, blur: float) -> void:
 	_hold_frame()
 	_eyelid.visible = true
 	_set_lid(openness)
+	if _ambient != null and _front.texture != null:
+		_ambient.call("show_scene", "hearth", _front.texture.get_size())
 
 
 func _hold_frame() -> void:
@@ -510,5 +532,7 @@ func _hide_plates() -> void:
 	_black.modulate.a = 0.0
 	_set_progress(0.0)
 	GameManager.art_shot = ""
+	if _ambient != null:
+		_ambient.call("clear")
 	if not _covering:
 		GameManager.art_busy = false

@@ -384,6 +384,9 @@ func _check_opening_art() -> void:
 	_expect(not GameManager.art_busy, "the opened eyes wait for the next continue")
 	_expect(_art_get(main, "plate_id") == "hold", "opening his eyes keeps the same picture")
 	_expect(_art_get(main, "frame_scale") == Vector2.ONE, "the eyelid reveal does not zoom")
+	_expect(_art_get(main, "ambient_scene") == "hearth", "the hearth keeps its firelight and smoke")
+	var ambient_token := int(_art_get(main, "ambient_token"))
+	_expect(ambient_token != 0, "the hearth effects are actually running")
 	_expect(_button_containing(main, "Pull your hands back") != null, "the hand choice is there once he can see her")
 	var spoken := OpeningFlow.player_text()
 	_expect(spoken.contains("cold as the snow itself"), "Seren says his hands are cold as the snow")
@@ -423,6 +426,7 @@ func _check_opening_art() -> void:
 	await get_tree().process_frame
 	main.on_opening_choice("companions")
 	await get_tree().process_frame
+	_expect(int(_art_get(main, "ambient_token")) == ambient_token, "dialogue does not restart the hearth effects")
 	main.on_opening_choice("onward")
 	await get_tree().process_frame
 	main.on_opening_choice("grateful")
@@ -452,6 +456,7 @@ func _check_opening_art() -> void:
 	main.on_advance()
 	await get_tree().process_frame
 	_expect(GameManager.phase == GameManager.Phase.AFTERNOON, "finishing the drift reveals the afternoon")
+	_expect(_art_get(main, "ambient_scene") == "", "leaving the hearth clears the firelight and smoke")
 	_expect(int(_art_get(main, "swap_count")) == swaps_before + 1, "the afternoon arrives on one blink")
 	for size in sizes:
 		await _fit_page(main, size)
