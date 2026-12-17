@@ -437,9 +437,21 @@ func _arm_focus(rect: TextureRect) -> void:
 	rect.material = material
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_RESIZED:
+		_fit_lid()
+
+
+func _fit_lid() -> void:
+	if _eyelid == null or _eyelid.material == null or size.x < 2.0 or size.y < 2.0:
+		return
+	(_eyelid.material as ShaderMaterial).set_shader_parameter("viewport_size", size)
+
+
 func _set_lid(value: float) -> void:
 	if _eyelid == null or _eyelid.material == null:
 		return
+	_fit_lid()
 	(_eyelid.material as ShaderMaterial).set_shader_parameter("openness", value)
 
 

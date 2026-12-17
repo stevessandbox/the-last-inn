@@ -29,7 +29,7 @@ Nothing below decides Seren's research, Mirelle's exile, Vesper's past, the viol
 
 ### The snow
 
-Wind. No path. The cold has moved from the protagonist's coat into their teeth. The others are gone. He keeps moving, and the snow fills the tracks. He goes down. Snow gathers against an outstretched hand, and the cold is already through his clothes. In the treeline, two violet eyes, about the height of a person standing. They do not blink. He can ask what they are, tell them to get away, or ask if this is the end. Then the snow comes up over him.
+Wind. No path. The cold has moved from the protagonist's coat into their teeth. The others are gone. He keeps moving, and the snow fills the tracks. He goes down. Snow gathers against his outstretched hand, and the cold is already seeping through his clothes. In the treeline, two violet eyes, about the height of a person standing. They do not blink. He can ask what they are, tell them to get away, or ask if this is the end. Then the snow comes up over him.
 
 ### The fire
 
