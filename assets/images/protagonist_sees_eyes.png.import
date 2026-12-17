@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dqrkjxrcl0j8q"
-path="res://.godot/imported/protagonist_sees _eyes.png-e9e209387601dbebe08e46e93d22c4a7.ctex"
+path="res://.godot/imported/protagonist_sees_eyes.png-f07ecf37092f1d40e2c3300533ed568e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/images/protagonist_sees _eyes.png"
-dest_files=["res://.godot/imported/protagonist_sees _eyes.png-e9e209387601dbebe08e46e93d22c4a7.ctex"]
+source_file="res://assets/images/protagonist_sees_eyes.png"
+dest_files=["res://.godot/imported/protagonist_sees_eyes.png-f07ecf37092f1d40e2c3300533ed568e.ctex"]
 
 [params]
 
