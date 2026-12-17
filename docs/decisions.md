@@ -26,7 +26,7 @@ Living record for The Last Inn. Approved narrative premise, characters, and writ
 - Characters, events, dialogue, and economy numbers live in `data/*.json`. New content should not require a new script.
 - Events and dialogue share one effect list: gold, food, supplies, reputation, affection, trust, loyalty, quest, the same three stats applied to everyone, flags, and repair.
 - Relationship stats are integers from 0 to 100.
-- A character assigned to work is not available for evening conversation.
+- In the current prototype, Seren, Mirelle, and Vesper follow their own routines. The player does not assign that work. An occupied character can still be approached, and the approach does not cancel the routine. This is prototype behaviour, not the approved story. The status lines are presentation for this build, not narrative canon.
 - The prototype campaign is 7 days, the short end of the 7–10 day target.
 - There is no hard game over. A bad week still reaches the epilogue, and the ledger says so.
 - Romantic content in this build is conversation only. It stays inside the design document: no explicit sexual activity, description, or imagery.
@@ -41,12 +41,21 @@ These are implemented so the week can be played. They are not locked.
 | Starting stores | 46 gold, 8 food, 5 supplies, reputation 28 |
 | Each night | Upkeep 3 food, wages 6 gold, 12 gold of custom if the larder holds |
 | Neglect | Reputation falls by 2 if the inn was not repaired that day |
-| Seren | If she is not on watch, nights where `(day * 37) % 100 < 40` steal up to 8 gold. Days 1, 3, and 6 of the prototype week qualify |
-| Mirelle | Assigning her sets `mirelle_notes` before the evening event is chosen, so her work can change tonight's text. She also adds 2 reputation at night |
-| Vesper | While assigned, gold prices are 25% lower (integer math). Buying at that price commits her until night |
+| Seren | She looks after the inn on her own from the afternoon. While she does, a dangerous night does not reach the strongbox. Nights where `(day * 37) % 100 < 40` are the dangerous ones: days 1, 3, and 6 |
+| Mirelle | Her own investigation sets `mirelle_notes` before the evening event is chosen, so it can change that text. She also adds 2 reputation at night |
+| Vesper | While she is arranging a trade, gold prices are 25% lower (integer math). Buying at that price keeps her on the errand until night |
+| Window | Design viewport 1280×720. The development window opens at 1760×990, windowed and resizable, and the interface scales with it. Final display settings are not decided |
 | Pronouns | The running text uses she/her. The narrative direction approves she/her for Seren, Mirelle, Vesper, and the cat |
 
 The cast in `data/characters.json`, the six events, and the dialogue beats are the Milestone 1 prototype of the retired premise. They are not the approved story. See [MIGRATION_PLAN.md](MIGRATION_PLAN.md).
+
+## Done in the prototype, still not the approved game
+
+- Characters keep independent routines. The player no longer assigns those jobs. The old consequences still happen because the characters do the work themselves.
+- Occupied people can be found and spoken to. The common room says when it is empty. Those sentences are prototype copy.
+- The test window is a larger windowed desktop size. It is not the commercial resolution.
+
+Still ahead, and not started by that change: the approved premise in the playable text, the first three days, hour-based activities, personal histories, and the storm. Those remain the outstanding questions below.
 
 ## Outstanding questions
 

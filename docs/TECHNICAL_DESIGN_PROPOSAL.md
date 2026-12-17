@@ -111,11 +111,11 @@ flowchart LR
 | Period | What the prototype actually does |
 |---|---|
 | Morning | Shows the stores, yesterday's report if any, and the household. One button, "Open the doors." No event is selected. No conversation is required. |
-| Afternoon | Purchases, repairs, and assigning Seren, Mirelle, or Vesper. An afternoon event, if one is waiting, must be answered before the clock moves. Leaving the phase runs `_commit_afternoon`, which only sets `mirelle_notes` when Mirelle was assigned. |
-| Evening | Talks with anyone not assigned a job. An evening event must be answered. The button is "End the night's business." Choosing it calls `resolve_night` before the night screen appears. |
-| Night | Always happens. It shows the ledger: income, wages, food, the watch, the beam. The next button starts the next morning, clears job assignments, and clears Vesper's price lock. On the last day it opens the epilogue instead. |
+| Afternoon | Purchases and repairs, which are the player's own errands. Seren, Mirelle, and Vesper are already on their own routines. They can be approached. An afternoon event, if one is waiting, must be answered before the clock moves. Leaving the phase runs `_commit_afternoon`, which sets `mirelle_notes` when Mirelle is still investigating. |
+| Evening | Talks, including with someone who was occupied earlier. An evening event must be answered. The button is "End the night's business." Choosing it calls `resolve_night` before the night screen appears. |
+| Night | Always happens. It shows the ledger: income, wages, food, the watch, the beam. The next button starts the next morning, clears the day's routines, and clears Vesper's price lock. On the last day it opens the epilogue instead. |
 
-Events in `data/events.json` are tagged `afternoon` or `evening` only. `_refresh_event` ignores morning and night. Dialogue has a `min_day` and no period, so a conversation is only offered in the evening, and only if that person was not given a job.
+Events in `data/events.json` are tagged `afternoon` or `evening` only. `_refresh_event` ignores morning and night. Dialogue has a `min_day` and no period. A conversation can be opened in the afternoon or the evening, including while that person is occupied. Approaching them does not cancel the routine.
 
 The clock, the order, and the rule that an unanswered scene holds the period are the parts to build on. The night screen as a compulsory business close is the part that fights the new night.
 

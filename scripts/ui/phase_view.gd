@@ -42,15 +42,16 @@ static func _morning(content: VBoxContainer) -> void:
 	]))
 	if not GameManager.last_report.is_empty():
 		content.add_child(_lines_card("Last night", GameManager.last_report.get("lines", [])))
+	content.add_child(InnTheme.body("The house is up. People are seeing to their own morning."))
+	content.add_child(_presence_card(null, false))
 	content.add_child(_roster_card("The household"))
-	content.add_child(InnTheme.label("Assigned work waits until the afternoon. Anyone sent to work will not be free to talk tonight.", 16, InnTheme.MUTED))
 
 
 static func _afternoon(host: Node, content: VBoxContainer) -> void:
-	content.add_child(InnTheme.body("The afternoon is for the house. Choose who works, what you can afford, and what you are willing to leave undone."))
+	content.add_child(InnTheme.body("The afternoon is yours to spend. The others are already about their own business. The house still needs seeing to."))
 	if InnManager.vesper_locked:
-		content.add_child(InnTheme.label("Vesper's price has already been used. She is committed until night.", 16, InnTheme.GOLD))
-	content.add_child(_assignment_card(host))
+		content.add_child(InnTheme.label("Vesper has already dealt for the inn. She will finish that before night.", 16, InnTheme.GOLD))
+	content.add_child(_presence_card(host, true))
 	content.add_child(_purchase_card(host))
 	_add_event(host, content)
 
@@ -59,9 +60,9 @@ static func _evening(host: Node, content: VBoxContainer) -> void:
 	if not GameManager.active_dialogue.is_empty():
 		_add_dialogue(host, content)
 		return
-	content.add_child(InnTheme.body("Evening belongs to the people who are still in the room."))
+	content.add_child(InnTheme.body("Evening brings people back into the room, when they are coming back."))
 	_add_event(host, content)
-	content.add_child(_talk_card(host))
+	content.add_child(_presence_card(host, true))
 
 
 static func _night(content: VBoxContainer) -> void:
@@ -108,6 +109,9 @@ static func _add_dialogue(host: Node, content: VBoxContainer) -> void:
 	var box := InnTheme.vbox(8)
 	box.add_child(InnTheme.label(str(speaker.get("name", "Conversation")), 22, InnTheme.GOLD))
 	box.add_child(InnTheme.label(str(speaker.get("title", "")), 16, InnTheme.MUTED))
+	var lead := CharacterManager.encounter_line(GameManager.active_speaker)
+	if lead != "" and not _lines_include(node.get("lines", []), lead):
+		box.add_child(InnTheme.label(lead, 16, InnTheme.MUTED))
 	for line in node.get("lines", []):
 		box.add_child(InnTheme.body(str(line)))
 	var choices: Array = node.get("choices", [])
@@ -146,27 +150,50 @@ static func _roster_card(title: String) -> PanelContainer:
 	return panel
 
 
-static func _assignment_card(host: Node) -> PanelContainer:
-	var box := InnTheme.vbox(12)
-	box.add_child(InnTheme.label("Assign the day", 22, InnTheme.GOLD))
-	box.add_child(InnTheme.label("Work and conversation cannot share the same person tonight.", 16, InnTheme.MUTED))
+static func common_room_notice() -> String:
+	for character_id in CharacterManager.order:
+		if CharacterManager.in_common_room(character_id):
+			return ""
+	return "The common room is quiet. Everyone seems to have found something to occupy themselves with."
+
+
+static func _presence_card(host: Node, offer_approach: bool) -> PanelContainer:
+	var box := InnTheme.vbox(8)
+	box.add_child(InnTheme.label("Who's around?", 22, InnTheme.GOLD))
+	var notice := common_room_notice()
+	if notice != "":
+		box.add_child(InnTheme.body(notice))
 	for character_id in CharacterManager.order:
 		var definition := CharacterManager.definition(character_id)
-		var assignment: Dictionary = definition.get("assignment", {})
-		var assigned := CharacterManager.is_assigned(character_id)
-		var button := InnTheme.button("%s — %s" % [definition.get("name", character_id), assignment.get("label", "Work")])
-		button.toggle_mode = true
-		button.set_pressed_no_signal(assigned)
-		button.disabled = character_id == "vesper" and InnManager.vesper_locked and assigned
-		button.toggled.connect(host.on_assign.bind(character_id))
-		box.add_child(button)
-		var detail := str(assignment.get("detail", ""))
-		if button.disabled:
-			detail = "She has already dealt for the inn today."
-		box.add_child(InnTheme.label(detail, 15, InnTheme.MUTED))
+		var name := str(definition.get("name", character_id))
+		box.add_child(InnTheme.label("%s — %s" % [name, CharacterManager.situation(character_id)], 18, InnTheme.CREAM))
+		if offer_approach:
+			box.add_child(InnTheme.label("Affection %d    Trust %d    Loyalty %d" % [
+				CharacterManager.get_stat(character_id, "affection"),
+				CharacterManager.get_stat(character_id, "trust"),
+				CharacterManager.get_stat(character_id, "loyalty"),
+			], 15, InnTheme.MUTED))
+		if not CharacterManager.in_common_room(character_id):
+			var detail := str(CharacterManager.routine_of(character_id).get("detail", ""))
+			if detail != "":
+				box.add_child(InnTheme.label(detail, 15, InnTheme.MUTED))
+		if offer_approach and host != null:
+			var verb := "Speak with %s" % name
+			if not CharacterManager.in_common_room(character_id):
+				verb = "Go and find %s" % name
+			var button := InnTheme.button(verb)
+			button.pressed.connect(host.on_talk.bind(character_id))
+			box.add_child(button)
 	var panel := InnTheme.card()
 	panel.add_child(box)
 	return panel
+
+
+static func _lines_include(lines: Array, text: String) -> bool:
+	for line in lines:
+		if str(line) == text:
+			return true
+	return false
 
 
 static func _purchase_card(host: Node) -> PanelContainer:
@@ -193,28 +220,6 @@ static func _purchase_card(host: Node) -> PanelContainer:
 		button.disabled = not InnManager.can_purchase(str(action_id))
 		button.pressed.connect(host.on_purchase.bind(str(action_id)))
 		box.add_child(button)
-	var panel := InnTheme.card()
-	panel.add_child(box)
-	return panel
-
-
-static func _talk_card(host: Node) -> PanelContainer:
-	var box := InnTheme.vbox(8)
-	box.add_child(InnTheme.label("Who is free", 22, InnTheme.GOLD))
-	var anyone := false
-	for character_id in CharacterManager.order:
-		var definition := CharacterManager.definition(character_id)
-		if not CharacterManager.is_available(character_id):
-			var assignment: Dictionary = definition.get("assignment", {})
-			box.add_child(InnTheme.label("%s is at work: %s." % [definition.get("name", character_id), str(assignment.get("label", "occupied")).to_lower()], 16, InnTheme.MUTED))
-			continue
-		anyone = true
-		box.add_child(_character_block(character_id, true))
-		var button := InnTheme.button("Speak with %s" % definition.get("name", character_id))
-		button.pressed.connect(host.on_talk.bind(character_id))
-		box.add_child(button)
-	if not anyone:
-		box.add_child(InnTheme.body("The common room is quiet. Everyone you might have spoken to is already at work."))
 	var panel := InnTheme.card()
 	panel.add_child(box)
 	return panel

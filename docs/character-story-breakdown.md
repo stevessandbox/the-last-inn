@@ -1,6 +1,6 @@
 # Character and story arc breakdown
 
-> Audit of the Milestone 1 prototype. It is not approved canon. [NARRATIVE_DIRECTION.md](NARRATIVE_DIRECTION.md) replaces the heir premise and redefines Seren, Mirelle, and Vesper. The four-period day and the helper role are approved there and in [decisions.md](decisions.md). This file remains the map of what the current JSON and epilogue actually do. The migration is in [MIGRATION_PLAN.md](MIGRATION_PLAN.md). The clock recommendation is in [TECHNICAL_DESIGN_PROPOSAL.md](TECHNICAL_DESIGN_PROPOSAL.md).
+> Audit of the Milestone 1 prototype. It is not approved canon. The player no longer assigns jobs: those routines now run on their own, and an occupied character can still be approached. Passages below that say "assigned" or "unassigned" describe the build before that change. The events, stats, and dialogue beats are otherwise the same. [NARRATIVE_DIRECTION.md](NARRATIVE_DIRECTION.md) replaces the heir premise and redefines Seren, Mirelle, and Vesper. The four-period day and the helper role are approved there and in [decisions.md](decisions.md). This file remains the map of what the current JSON and epilogue actually do. The migration is in [MIGRATION_PLAN.md](MIGRATION_PLAN.md). The clock recommendation is in [TECHNICAL_DESIGN_PROPOSAL.md](TECHNICAL_DESIGN_PROPOSAL.md).
 
 Reading guide for the prototype week. This document does not add plot. It sorts what is already written into four layers:
 
@@ -207,13 +207,13 @@ The pack scene is easy to miss. It needs trust of at least 6. She starts at 4. S
 | Major turning point | Two events, neither tied to the confession | Day 1, she identifies Calder Venn. Day 6, the player can send her into the fog for 4 gold. | On day 1 she withholds judgment of Venn. On day 6 her want is not asked. | She is informed enough to recognise a wanted man, and the magistrate is not paying for nuance. | Shelter builds her trust and loyalty. Turning Venn away or selling him cuts trust; selling also cuts loyalty and affection. The fog order cuts loyalty and trust. Neither event checks `asked_vesper_to_stay`, `released_vesper`, or `bought_vespers_stay`. |
 | Resolution | Not implemented | She is still in the inn the next evening, including after being released or sent into the fog. | — | No reason for staying is shown landing. | `vesper_quiet` smiles and lets the moment pass, whatever happened to the pack. |
 
-Her commerce role in play is a 25 percent price cut while assigned. Using that price locks her out of conversation for the evening. The factor scene and the price cut do not mention each other. The day 3 cut-grain offer is a second, separate deal.
+Her commerce role in play is a 25 percent price cut while she is arranging a trade. Using that price keeps her on the errand until night. She can still be spoken to. The factor scene and the price cut do not mention each other. The day 3 cut-grain offer is a second, separate deal.
 
 ---
 
 ## The seven-day prototype
 
-Events are not pinned to a calendar date. Each has a first legal day and plays once, on the next afternoon or evening that is still empty. Because an unresolved event blocks the clock, a continuous game meets them in this order. Personal conversations are not on this clock. They wait until that character is not assigned, then play from earliest to latest, and several can happen on the same evening.
+Events are not pinned to a calendar date. Each has a first legal day and plays once, on the next afternoon or evening that is still empty. Because an unresolved event blocks the clock, a continuous game meets them in this order. Personal conversations are not on this clock. They play from earliest to latest, including while that person is occupied, and several can happen on the same evening.
 
 ```mermaid
 flowchart TD

@@ -31,10 +31,12 @@ UIManager="*res://scripts/managers/ui_manager.gd"
 
 window/size/viewport_width=1280
 window/size/viewport_height=720
+window/size/window_width_override=1760
+window/size/window_height_override=990
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
-window/size/min_width=1024
-window/size/min_height=640
+window/size/min_width=1280
+window/size/min_height=720
 
 [rendering]
 

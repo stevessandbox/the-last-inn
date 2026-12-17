@@ -52,7 +52,7 @@ func advance() -> void:
 				_set_phase(Phase.EPILOGUE)
 			else:
 				day += 1
-				CharacterManager.clear_assignments()
+				CharacterManager.clear_routines()
 				InnManager.vesper_locked = false
 				_set_phase(Phase.MORNING)
 		Phase.EPILOGUE:
@@ -118,7 +118,10 @@ func open_dialogue(character_id: String) -> void:
 		return
 	var node := DialogueManager.pick(character_id)
 	if node.is_empty():
-		return
+		var line := CharacterManager.encounter_line(character_id)
+		if line == "":
+			return
+		node = {"id": "", "once": false, "lines": [line], "choices": []}
 	active_dialogue = node
 	active_speaker = character_id
 	state_changed.emit()
@@ -272,12 +275,12 @@ func apply_state(data: Dictionary) -> void:
 
 
 func _commit_afternoon() -> void:
-	if CharacterManager.is_assigned("mirelle"):
+	if CharacterManager.is_on_routine("mirelle"):
 		flags["mirelle_notes"] = true
 
 
 func _resolve_night() -> void:
-	last_report = InnManager.resolve_night(CharacterManager.assigned_ids(), day)
+	last_report = InnManager.resolve_night(CharacterManager.routine_ids(), day)
 	var story: Dictionary = last_report.get("story", {})
 	if bool(story.get("mirelle_notes", false)):
 		flags["mirelle_notes"] = true
@@ -291,6 +294,8 @@ func _set_phase(next: Phase) -> void:
 	phase = next
 	active_dialogue = {}
 	active_speaker = ""
+	if next == Phase.AFTERNOON:
+		CharacterManager.begin_routines()
 	_refresh_event()
 	state_changed.emit()
 

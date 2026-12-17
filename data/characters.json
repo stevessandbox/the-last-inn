@@ -7,9 +7,13 @@
       "accent": "8a8494",
       "summary": "A former knight who refused an order to massacre civilians. She watches the yard as if the war might still find the door.",
       "gameplay": "Protection. Guarding the inn reduces the chance of a theft in the night.",
-      "assignment": {
-        "label": "Guard the inn",
-        "detail": "She keeps the yard through the night, and she will not leave her post to talk."
+      "routine": {
+        "morning": "In the common room.",
+        "status": "Looking after the inn.",
+        "detail": "She has taken the yard and the doors. Nobody asked her to.",
+        "encounter": "You find her by the gate, checking the latch. She does not stop, but she will talk.",
+        "evening_status": "By the fire, still watching the door.",
+        "evening_encounter": "She has come in, though she sits where she can see the door."
       },
       "starting": { "affection": 2, "trust": 8, "loyalty": 6, "quest": 0 }
     },
@@ -20,9 +24,13 @@
       "accent": "6e8f78",
       "summary": "A scholar of forbidden magic, expelled from more than one institution. She treats the inn as a text that has already been altered.",
       "gameplay": "Knowledge. Investigating rumours can change what an evening event reveals.",
-      "assignment": {
-        "label": "Investigate rumours",
-        "detail": "What she learns is ready the same evening, and she will not be free to talk."
+      "routine": {
+        "morning": "In the common room.",
+        "status": "Out investigating rumours.",
+        "detail": "She left to follow a rumour. She did not ask permission.",
+        "encounter": "You catch her on the way back. She is willing to stop, briefly.",
+        "evening_status": "Back from the road, turning something over.",
+        "evening_encounter": "She is at the table again, with the look of someone who has been listening all afternoon."
       },
       "starting": { "affection": 3, "trust": 6, "loyalty": 2, "quest": 0 }
     },
@@ -32,10 +40,16 @@
       "title": "The Outlaw",
       "accent": "a68462",
       "summary": "A smuggler and information broker who knows how to profit from a closing road. Charm is her tool, and loyalty is the thing she does not sell cheaply.",
-      "gameplay": "Commerce. While she arranges trade, today's gold prices are lower. Buying at her price commits her for the evening.",
-      "assignment": {
-        "label": "Arrange trade",
-        "detail": "Food and supplies cost less while she is assigned. A purchase at her price keeps her working until night."
+      "gameplay": "Commerce. While she arranges trade, today's gold prices are lower. Buying at her price keeps her on that errand until night.",
+      "routine": {
+        "morning": "In the common room.",
+        "status": "Away arranging a trade.",
+        "detail": "She is with her contacts. The inn's prices are lower while she is.",
+        "encounter": "You find her between errands. She has time to talk, and not much patience for being kept.",
+        "evening_status": "Back, for the moment.",
+        "evening_encounter": "She has returned, and she does not say where she was.",
+        "committed": "Still away, finishing the trade.",
+        "committed_encounter": "She is still with the deal. She can spare a moment, and then she has to go back to it."
       },
       "starting": { "affection": 6, "trust": 4, "loyalty": 2, "quest": 0 }
     }

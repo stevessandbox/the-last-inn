@@ -9,6 +9,7 @@ var _food: Label
 var _supplies: Label
 var _reputation: Label
 var _content: VBoxContainer
+var _margin: MarginContainer
 var _primary: Button
 var _save: Button
 var _load: Button
@@ -18,6 +19,7 @@ var _refresh_queued: bool = false
 func _ready() -> void:
 	InnTheme.apply(self)
 	_build()
+	resized.connect(_fit_measure)
 	GameManager.state_changed.connect(_refresh)
 	InnManager.resources_changed.connect(_refresh_resources)
 	_refresh_now()
@@ -30,11 +32,6 @@ func on_new_game() -> void:
 
 func on_advance() -> void:
 	GameManager.advance()
-
-
-func on_assign(on: bool, character_id: String) -> void:
-	CharacterManager.set_assigned(character_id, on)
-	_refresh()
 
 
 func on_purchase(action_id: String) -> void:
@@ -75,16 +72,19 @@ func _build() -> void:
 	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(background)
 
-	var margin := MarginContainer.new()
-	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
-	margin.add_theme_constant_override("margin_left", 36)
-	margin.add_theme_constant_override("margin_right", 36)
-	margin.add_theme_constant_override("margin_top", 24)
-	margin.add_theme_constant_override("margin_bottom", 20)
-	add_child(margin)
+	_margin = MarginContainer.new()
+	_margin.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_margin.add_theme_constant_override("margin_left", 36)
+	_margin.add_theme_constant_override("margin_right", 36)
+	_margin.add_theme_constant_override("margin_top", 24)
+	_margin.add_theme_constant_override("margin_bottom", 20)
+	add_child(_margin)
+	_fit_measure()
 
 	var root := InnTheme.vbox(14)
-	margin.add_child(root)
+	root.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	root.clip_contents = true
+	_margin.add_child(root)
 
 	var header := HBoxContainer.new()
 	header.add_theme_constant_override("separation", 16)
@@ -105,10 +105,11 @@ func _build() -> void:
 	_reputation = _pill(resources)
 	root.add_child(resources)
 
-	var scroll := ScrollContainer.new()
+	var scroll := BoundedScroll.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.clip_contents = true
 	root.add_child(scroll)
 
 	_content = InnTheme.vbox(14)
@@ -136,6 +137,19 @@ func _build() -> void:
 	_primary.pressed.connect(on_advance)
 	footer.add_child(_primary)
 	root.add_child(footer)
+
+
+func _fit_measure() -> void:
+	if _margin == null:
+		return
+	var width := size.x
+	if width <= 0.0:
+		return
+	# Keep a readable line length in design pixels. The window scale enlarges this with the rest of the UI.
+	var spare := maxi(0, int(width) - 1080)
+	var side := maxi(36, int(float(spare) / 2.0))
+	_margin.add_theme_constant_override("margin_left", side)
+	_margin.add_theme_constant_override("margin_right", side)
 
 
 func _pill(parent: HBoxContainer) -> Label:
@@ -183,3 +197,10 @@ func _refresh_resources() -> void:
 
 func _set_status(text: String) -> void:
 	_status.text = text
+
+
+class BoundedScroll extends ScrollContainer:
+	## The day's text can be longer than the window. The bar must not force that
+	## height onto the page, or the last card draws through the footer.
+	func _get_minimum_size() -> Vector2:
+		return Vector2(0, 160)

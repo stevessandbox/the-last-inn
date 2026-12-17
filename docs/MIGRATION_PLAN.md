@@ -33,15 +33,15 @@ The innkeeper keeps the house and its rules. The protagonist is not the owner. L
 
 `InnManager`, `data/balance.json`, and the afternoon screen are the player operating a business: gold, food, supplies, wages, guest income, village reputation, and repairs. The approved direction keeps a light form of help, under the innkeeper, and keeps the four periods. It does not keep this ledger. Night in the prototype is that ledger, every day. The approved night is a rare scene. The recommendation for skipping an empty night is in [TECHNICAL_DESIGN_PROPOSAL.md](TECHNICAL_DESIGN_PROPOSAL.md).
 
-Hardcoded jobs in `InnManager` and `GameManager` belong to the retired roles:
+Hardcoded routines in `InnManager` and `GameManager` belong to the retired roles. The player no longer assigns them. The characters do the work themselves, and the consequences are unchanged:
 
-- Seren prevents a theft if she is assigned to watch.
-- Assigning Mirelle sets `mirelle_notes` and can rewrite the lantern event. The night line can also say the road is "speaking in patterns" on the first night she works.
-- Vesper cuts prices, and buying at that price locks her out of the evening.
+- Seren prevents a theft while she is looking after the inn.
+- Mirelle's investigation sets `mirelle_notes` and can rewrite the lantern event. The night line can also say the road is "speaking in patterns."
+- Vesper cuts prices while she is arranging a trade. Buying at that price keeps her on the errand until night. She can still be spoken to.
 
 ### Character data
 
-`data/characters.json` still titles them Fallen Knight, Forbidden Scholar, and Outlaw-as-broker, and still assigns guard, rumours, and trade.
+`data/characters.json` still titles them Fallen Knight, Forbidden Scholar, and Outlaw-as-broker. Their routines are still the old guard, rumour, and trade work. The status lines are prototype presentation, not the approved story.
 
 ### Events
 

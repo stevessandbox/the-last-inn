@@ -66,7 +66,7 @@ func add_reputation(amount: int) -> void:
 func gold_price(base_cost: int) -> int:
 	if base_cost <= 0:
 		return 0
-	if not CharacterManager.is_assigned("vesper"):
+	if not CharacterManager.is_on_routine("vesper"):
 		return base_cost
 	var percent := int(balance.get("daily", {}).get("vesper_discount_percent", 25))
 	var priced := int(base_cost * (100 - percent) / 100)
@@ -122,7 +122,7 @@ func security_triggers(day: int) -> bool:
 	return roll < chance
 
 
-func resolve_night(assigned_ids: Array, day: int) -> Dictionary:
+func resolve_night(routine_ids: Array, day: int) -> Dictionary:
 	var daily: Dictionary = balance.get("daily", {})
 	var lines: PackedStringArray = []
 	var upkeep := int(daily.get("food_upkeep", 3))
@@ -148,9 +148,9 @@ func resolve_night(assigned_ids: Array, day: int) -> Dictionary:
 		add_reputation(int(daily.get("unpaid_reputation", -5)))
 		lines.append("You could pay only %d of %d gold in upkeep. The shortfall is noticed." % [paid, wages])
 
-	var watched := assigned_ids.has("seren")
-	var investigated := assigned_ids.has("mirelle")
-	var traded := assigned_ids.has("vesper")
+	var watched := routine_ids.has("seren")
+	var investigated := routine_ids.has("mirelle")
+	var traded := routine_ids.has("vesper")
 	if traded:
 		lines.append("Vesper spent the day with her contacts. The purchases that went through her were cheaper.")
 	if investigated:

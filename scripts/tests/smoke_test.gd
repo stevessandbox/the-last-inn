@@ -8,6 +8,8 @@ var _failed := false
 func _ready() -> void:
 	_test_opening_and_shelter()
 	_test_security()
+	_test_routines()
+	_test_window()
 	_test_full_week()
 	if not _failed:
 		await _exercise_ui()
@@ -26,7 +28,12 @@ func _exercise_ui() -> void:
 	await get_tree().process_frame
 	main.on_advance()
 	await get_tree().process_frame
-	main.on_assign(true, "vesper")
+	main.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	main.size = Vector2(1280, 720)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_check_page_layout(main)
+	_expect(CharacterManager.is_on_routine("vesper"), "Vesper should already be arranging her own trade")
 	main.on_purchase("food_crate")
 	await get_tree().process_frame
 	_expect(InnManager.vesper_locked, "buying at Vesper's price should commit her")
@@ -104,7 +111,7 @@ func _test_full_week() -> void:
 	_expect(GameManager.day == 7, "epilogue stays on day 7, got %d" % GameManager.day)
 	for event_id in ["wanted_traveller", "leaking_roof", "cut_grain", "lights_on_the_road", "the_banner", "the_road_closes"]:
 		_expect(GameManager.seen_events.has(event_id), "missing event %s" % event_id)
-	_expect(bool(GameManager.flags.get("mirelle_notes", false)), "Mirelle's notes should exist after she is assigned")
+	_expect(bool(GameManager.flags.get("mirelle_notes", false)), "Mirelle's notes should exist after her own investigation")
 	_expect(CharacterManager.get_stat("seren", "quest") >= 1, "Seren's quest should move")
 	_expect(CharacterManager.get_stat("mirelle", "quest") >= 1, "Mirelle's quest should move")
 	_expect(CharacterManager.get_stat("vesper", "quest") >= 1, "Vesper's quest should move")
@@ -125,13 +132,54 @@ func _test_full_week() -> void:
 	_expect(GameManager.phase == GameManager.Phase.EPILOGUE, "load should restore the epilogue")
 
 
+func _test_routines() -> void:
+	GameManager.new_game()
+	_expect(not CharacterManager.is_on_routine("seren"), "morning should not start anyone's routine")
+	_expect(CharacterManager.in_common_room("mirelle"), "the morning common room should hold Mirelle")
+	_expect(PhaseView.common_room_notice() == "", "a populated common room should not use the quiet line")
+	GameManager.advance()
+	for character_id in CharacterManager.order:
+		_expect(CharacterManager.is_on_routine(character_id), "%s should take up her own routine" % character_id)
+		_expect(not CharacterManager.in_common_room(character_id), "%s should be occupied away from the common room" % character_id)
+	var notice := PhaseView.common_room_notice()
+	_expect(notice.contains("common room is quiet"), "an empty common room should say so")
+	_expect(not notice.contains("at work"), "the common room should not talk like a duty roster")
+	_expect(CharacterManager.situation("seren") == "Looking after the inn.", "Seren's situation, got %s" % CharacterManager.situation("seren"))
+	_expect(CharacterManager.situation("mirelle").contains("investigating"), "Mirelle should be out after rumours")
+	_expect(CharacterManager.situation("vesper").contains("trade"), "Vesper should be away arranging a trade")
+	GameManager.open_dialogue("mirelle")
+	_expect(not GameManager.active_dialogue.is_empty(), "an occupied character can still be approached")
+	_expect(CharacterManager.is_on_routine("mirelle"), "approaching Mirelle should not cancel her routine")
+	GameManager.dismiss_dialogue()
+	GameManager.advance()
+	_expect(GameManager.phase == GameManager.Phase.EVENING, "afternoon should still reach evening")
+	_expect(CharacterManager.in_common_room("seren"), "Seren should be back in the evening")
+	_expect(CharacterManager.in_common_room("mirelle"), "Mirelle should be back in the evening")
+	_expect(CharacterManager.is_on_routine("seren"), "coming back should not erase the day's routine")
+	_expect(PhaseView.common_room_notice() == "", "the evening room should not claim to be empty")
+	_expect(bool(GameManager.flags.get("mirelle_notes", false)), "Mirelle's investigation should land without a player assignment")
+
+
+func _test_window() -> void:
+	var viewport_width := int(ProjectSettings.get_setting("display/window/size/viewport_width"))
+	var viewport_height := int(ProjectSettings.get_setting("display/window/size/viewport_height"))
+	var window_width := int(ProjectSettings.get_setting("display/window/size/window_width_override"))
+	var window_height := int(ProjectSettings.get_setting("display/window/size/window_height_override"))
+	_expect(viewport_width * 9 == viewport_height * 16, "design viewport should stay 16:9")
+	_expect(window_width >= 1600 and window_height >= 900, "development window should open substantially larger than 1280×720")
+	_expect(window_width * 9 == window_height * 16, "development window should stay 16:9")
+	_expect(int(ProjectSettings.get_setting("display/window/size/mode")) == 0, "development window should stay windowed")
+	_expect(bool(ProjectSettings.get_setting("display/window/size/resizable")), "development window should be resizable")
+	_expect(str(ProjectSettings.get_setting("display/window/stretch/mode")) == "canvas_items", "the whole interface should scale with the window")
+
+
 func _prepare_afternoon() -> void:
 	if GameManager.phase != GameManager.Phase.AFTERNOON:
 		return
 	var day := GameManager.day
-	CharacterManager.set_assigned("seren", day == 1 or day == 3 or day == 6)
-	CharacterManager.set_assigned("mirelle", day == 1)
-	CharacterManager.set_assigned("vesper", day == 2)
+	_expect(CharacterManager.is_on_routine("seren"), "Seren should be on her routine without being assigned")
+	_expect(CharacterManager.is_on_routine("mirelle"), "Mirelle should be on her routine without being assigned")
+	_expect(CharacterManager.is_on_routine("vesper"), "Vesper should be on her routine without being assigned")
 	if not _afternoon_stocked.has(day) and InnManager.can_purchase("food_crate"):
 		InnManager.purchase("food_crate")
 		_afternoon_stocked.append(day)
@@ -167,6 +215,59 @@ func _joined(report: Dictionary) -> String:
 	for line in report.get("lines", []):
 		lines.append(str(line))
 	return "\n".join(lines)
+
+
+func _check_page_layout(main: Control) -> void:
+	var scroll := _find_class(main, "ScrollContainer") as ScrollContainer
+	var footer := _find_footer(main)
+	if scroll == null or footer == null:
+		_expect(false, "the page should have a scrolling body and a footer")
+		return
+	var scroll_bottom := scroll.global_position.y + scroll.size.y
+	var footer_top := footer.global_position.y
+	_expect(scroll.size.y >= 160, "the scrolling area should keep a usable height, got %.0f" % scroll.size.y)
+	_expect(footer_top + 1.0 >= scroll_bottom, "the footer should sit below the scrolling page")
+	var labels := ""
+	for button in _buttons(main):
+		labels += button.text + "\n"
+		_expect(not button.text.contains("Assign"), "a button still assigns work: %s" % button.text)
+	_expect(labels.contains("Go and find Seren"), "afternoon should offer a way to find Seren, got:\n%s" % labels)
+	_expect(labels.contains("Go and find Mirelle"), "afternoon should offer a way to find Mirelle")
+	_expect(labels.contains("Go and find Vesper"), "afternoon should offer a way to find Vesper")
+
+
+func _find_footer(root: Node) -> HBoxContainer:
+	var boxes: Array[HBoxContainer] = []
+	_collect_footers(root, boxes)
+	if boxes.is_empty():
+		return null
+	return boxes[boxes.size() - 1]
+
+
+func _collect_footers(node: Node, boxes: Array[HBoxContainer]) -> void:
+	if node is HBoxContainer:
+		boxes.append(node)
+	for child in node.get_children():
+		_collect_footers(child, boxes)
+
+
+func _buttons(node: Node) -> Array[Button]:
+	var found: Array[Button] = []
+	if node is Button:
+		found.append(node)
+	for child in node.get_children():
+		found.append_array(_buttons(child))
+	return found
+
+
+func _find_class(node: Node, native_class: String) -> Node:
+	if node.get_class() == native_class:
+		return node
+	for child in node.get_children():
+		var found := _find_class(child, native_class)
+		if found != null:
+			return found
+	return null
 
 
 func _expect(condition: bool, message: String) -> void:

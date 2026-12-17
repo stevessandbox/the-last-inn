@@ -6,9 +6,9 @@ The playable build is still the Milestone 1 prototype: the player inherits the i
 
 ## Run
 
-Open the folder in **Godot 4.7** and press Play. The window is 1280×720.
+Open the folder in **Godot 4.7** and press Play. The design viewport is 1280×720. The development window opens at 1760×990, windowed and resizable, and the interface scales with the window. That size is for testing. It is not the finished game's resolution.
 
-The approved day keeps those four periods. Morning starts the day, afternoon is the main work, evening is the shared return, and night is reserved for rare late scenes. The prototype still uses them as planning, shop and jobs, evening talk, and a ledger every night. Those jobs belong to the retired premise: Seren watches the yard, Mirelle's investigation can change the evening's event, and Vesper lowers prices.
+The approved day keeps those four periods. Morning starts the day, afternoon is the main work, evening is the shared return, and night is reserved for rare late scenes. The prototype still uses them as a ledger and a shop. Seren, Mirelle, and Vesper keep their own routines from the retired premise: she watches the yard, she investigates, she arranges trade. The player does not assign that work, and can still go and speak to them. The sentences that describe where they are are prototype copy, not approved story.
 
 Save and load use a single ledger.
 

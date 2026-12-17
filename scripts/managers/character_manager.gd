@@ -1,11 +1,12 @@
 extends Node
-## Roster, relationship stats, and who is free to talk.
+## Roster, relationship stats, and what each person is doing on their own.
 
 
 var definitions: Dictionary = {}
 var order: Array[String] = []
 var roster: Dictionary = {}
-var assignments: Dictionary = {}
+## True while that person is following their own routine. The player does not set this.
+var routines: Dictionary = {}
 
 
 func _ready() -> void:
@@ -24,7 +25,7 @@ func _ready() -> void:
 
 func reset() -> void:
 	roster.clear()
-	assignments.clear()
+	routines.clear()
 	for id in order:
 		var starting: Dictionary = definitions[id].get("starting", {})
 		roster[id] = {
@@ -59,31 +60,72 @@ func add_stat_all(stat: String, amount: int) -> void:
 		add_stat(id, stat, amount)
 
 
-func is_assigned(id: String) -> bool:
-	return bool(assignments.get(id, false))
+func routine_of(id: String) -> Dictionary:
+	var data := definition(id)
+	var routine: Variant = data.get("routine", {})
+	if typeof(routine) != TYPE_DICTIONARY:
+		return {}
+	return routine
 
 
+func is_on_routine(id: String) -> bool:
+	return bool(routines.get(id, false))
+
+
+func begin_routines() -> void:
+	for id in order:
+		if routine_of(id).is_empty():
+			continue
+		routines[id] = true
+
+
+func clear_routines() -> void:
+	routines.clear()
+
+
+## Anyone in the roster can be approached, including someone already occupied.
 func is_available(id: String) -> bool:
-	return roster.has(id) and not is_assigned(id)
+	return roster.has(id)
 
 
-func set_assigned(id: String, assigned: bool) -> bool:
+func in_common_room(id: String) -> bool:
 	if not roster.has(id):
 		return false
-	if not assigned and id == "vesper" and InnManager.vesper_locked:
+	if not is_on_routine(id):
+		return true
+	if GameManager.phase == GameManager.Phase.AFTERNOON:
 		return false
-	assignments[id] = assigned
+	if id == "vesper" and InnManager.vesper_locked:
+		return false
 	return true
 
 
-func clear_assignments() -> void:
-	assignments.clear()
+func situation(id: String) -> String:
+	var routine := routine_of(id)
+	if id == "vesper" and InnManager.vesper_locked and is_on_routine(id):
+		return str(routine.get("committed", "Still away, finishing the trade."))
+	if not is_on_routine(id):
+		return str(routine.get("morning", "In the common room."))
+	if in_common_room(id):
+		return str(routine.get("evening_status", routine.get("status", "Here.")))
+	return str(routine.get("status", "Occupied."))
 
 
-func assigned_ids() -> Array:
+func encounter_line(id: String) -> String:
+	var routine := routine_of(id)
+	if id == "vesper" and InnManager.vesper_locked and is_on_routine(id):
+		return str(routine.get("committed_encounter", routine.get("encounter", "")))
+	if is_on_routine(id) and in_common_room(id):
+		return str(routine.get("evening_encounter", ""))
+	if is_on_routine(id):
+		return str(routine.get("encounter", ""))
+	return ""
+
+
+func routine_ids() -> Array:
 	var ids: Array = []
 	for id in order:
-		if is_assigned(id):
+		if is_on_routine(id):
 			ids.append(id)
 	return ids
 
@@ -99,7 +141,7 @@ func available_ids() -> Array:
 func to_dict() -> Dictionary:
 	return {
 		"stats": roster.duplicate(true),
-		"assignments": assignments.duplicate(true),
+		"routines": routines.duplicate(true),
 	}
 
 
@@ -116,10 +158,12 @@ func from_dict(data: Dictionary) -> void:
 			"loyalty": clampi(int(saved.get("loyalty", 0)), 0, _stat_cap()),
 			"quest": clampi(int(saved.get("quest", 0)), 0, _stat_cap()),
 		}
-	assignments.clear()
-	var saved_assignments: Dictionary = data.get("assignments", {})
+	routines.clear()
+	var saved_routines: Variant = data.get("routines", data.get("assignments", {}))
+	if typeof(saved_routines) != TYPE_DICTIONARY:
+		return
 	for id in order:
-		assignments[id] = bool(saved_assignments.get(id, false))
+		routines[id] = bool((saved_routines as Dictionary).get(id, false))
 
 
 func _stat_cap() -> int:
