@@ -21,6 +21,10 @@ var hours_budget: int = 0
 var personality: Dictionary = {}
 var activity_notes: PackedStringArray = []
 var done_activities: Array = []
+var art_shot: String = ""
+var art_vignette: float = 0.0
+var art_busy: bool = false
+var art_restore: bool = false
 var seen_events: Array = []
 var seen_dialogues: Array = []
 var resolved_slots: Array = []
@@ -33,6 +37,10 @@ var last_report: Dictionary = {}
 func new_game() -> void:
 	_blank_campaign()
 	mode = Mode.OPENING
+	art_shot = "blizzard"
+	art_vignette = 0.0
+	art_busy = false
+	art_restore = true
 	_reset_personality()
 	_enter_beat("prologue_snow")
 	_set_phase(Phase.PROLOGUE)
@@ -63,6 +71,10 @@ func _blank_campaign() -> void:
 	hours_budget = 0
 	activity_notes = []
 	done_activities = []
+	art_shot = ""
+	art_vignette = 0.0
+	art_busy = false
+	art_restore = true
 	_reset_personality()
 
 
@@ -309,6 +321,8 @@ func to_state() -> Dictionary:
 		"personality": personality.duplicate(true),
 		"activity_notes": Array(activity_notes),
 		"done_activities": done_activities.duplicate(),
+		"art_shot": art_shot,
+		"art_vignette": art_vignette,
 	}
 
 
@@ -350,6 +364,11 @@ func apply_state(data: Dictionary) -> void:
 	for line in _string_list(data.get("activity_notes", [])):
 		activity_notes.append(line)
 	done_activities = _string_list(data.get("done_activities", []))
+	art_shot = str(data.get("art_shot", ""))
+	art_vignette = float(data.get("art_vignette", 0.0))
+	art_busy = false
+	_reconcile_art_shot()
+	art_restore = true
 	active_dialogue = {}
 	active_speaker = ""
 	pending_event = {}
@@ -474,6 +493,71 @@ func do_activity(activity_id: String) -> void:
 		flags[flag_id] = true
 	activity_notes.append(str(spec.get("result", "")))
 	state_changed.emit()
+
+
+func opening_choices_visible() -> bool:
+	if mode != Mode.OPENING or art_busy:
+		return mode != Mode.OPENING
+	if beat == "prologue_snow":
+		return art_shot == "blizzard"
+	if beat == "prologue_eyes":
+		return art_shot == "eyes"
+	if beat == "prologue_collapse":
+		return false
+	if art_shot == "black":
+		return false
+	if beat == "day1_hands":
+		return art_shot == "wake_open" or art_shot == "wake_face"
+	return true
+
+
+func opening_wants_continue() -> bool:
+	if mode != Mode.OPENING or art_busy:
+		return false
+	return art_shot == "fall" or art_shot == "wake"
+
+
+func _reconcile_art_shot() -> void:
+	if mode != Mode.OPENING:
+		art_shot = ""
+		art_vignette = 0.0
+		return
+	if _art_shot_fits(art_shot, beat):
+		return
+	var derived := _art_shot_for_beat(beat)
+	if art_shot != derived:
+		art_vignette = 0.0
+	art_shot = derived
+
+
+func _art_shot_fits(shot: String, id: String) -> bool:
+	if id == "prologue_snow":
+		return shot == "blizzard"
+	if id == "prologue_eyes":
+		return shot == "fall" or shot == "eyes"
+	if id == "prologue_collapse":
+		return shot == "black"
+	if id == "day1_hands":
+		return shot == "wake" or shot == "wake_open" or shot == "wake_face"
+	if id in ["day1_tell", "day1_horses", "day1_bargain", "day1_stay"]:
+		return shot == "wake_room" or shot == "wake_apart"
+	return shot == ""
+
+
+func _art_shot_for_beat(id: String) -> String:
+	if id == "prologue_snow":
+		return "blizzard"
+	if id == "prologue_eyes":
+		return "eyes"
+	if id == "prologue_collapse":
+		return "black"
+	if id == "day1_hands":
+		return "wake"
+	if id in ["day1_tell", "day1_horses", "day1_bargain", "day1_stay"]:
+		if bool(flags.get("hands_withdraw", false)):
+			return "wake_apart"
+		return "wake_room"
+	return ""
 
 
 func trait_line() -> String:

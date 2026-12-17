@@ -22,7 +22,8 @@ static func render(host: Node, story: VBoxContainer, actions: VBoxContainer) -> 
 		panel.add_child(box)
 		story.add_child(panel)
 	if not GameManager.clock_open:
-		_choices(host, actions, data.get("choices", []))
+		if GameManager.opening_choices_visible():
+			_choices(host, actions, data.get("choices", []))
 		return
 	_activities(host, actions, data.get("activities", []))
 

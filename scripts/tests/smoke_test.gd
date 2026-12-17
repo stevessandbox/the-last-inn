@@ -15,7 +15,7 @@ func _ready() -> void:
 	if not _failed:
 		await _exercise_ui()
 	if not _failed:
-		await _check_resolutions()
+		await _check_opening_art()
 	if _failed:
 		print("SMOKE FAILED")
 		get_tree().quit(1)
@@ -308,23 +308,117 @@ func _joined(report: Dictionary) -> String:
 	return "\n".join(lines)
 
 
-func _check_resolutions() -> void:
+func _check_opening_art() -> void:
 	var main: Control = (load("res://scenes/main.tscn") as PackedScene).instantiate()
 	add_child(main)
 	main.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	main.on_new_game()
 	await get_tree().process_frame
+	var sizes: Array[Vector2] = [Vector2(1280, 720), Vector2(1600, 900), Vector2(1920, 1080)]
+	_expect(GameManager.art_shot == "blizzard", "the storm picture waits at the start")
+	for size in sizes:
+		await _fit_page(main, size)
+		_expect_on_screen(main, ["Take a step. You couldn't say which way is forward."], size)
+	var storm_text := _shown_text(main)
+	_expect(not storm_text.contains("Violet"), "the storm does not name the eyes")
+	_expect(not storm_text.to_lower().contains("eyes"), "the storm does not mention eyes")
+	_expect(not storm_text.to_lower().contains("knee"), "the storm does not put the snow at his knees")
+	_art_call(main, "finish_motion")
+	_expect(GameManager.art_shot == "blizzard", "the storm picture does not advance by itself")
 	main.on_opening_choice("walk")
 	await get_tree().process_frame
-	var sizes: Array[Vector2] = [Vector2(1280, 720), Vector2(1600, 900), Vector2(1920, 1080)]
+	_expect(GameManager.beat == "prologue_eyes", "the first continue still enters the eyes beat")
+	_expect(GameManager.art_shot == "fall", "the fall is the picture being revealed")
+	_expect(_button_containing(main, "What are you?") == null, "the eyes choice waits until that picture is up")
+	_art_call(main, "finish_motion")
+	await get_tree().process_frame
+	_expect(GameManager.art_shot == "fall", "the fallen picture waits for Continue")
+	_expect(not GameManager.art_busy, "the vignette does not lock the Continue")
+	for size in sizes:
+		await _fit_page(main, size)
+		_expect_on_screen(main, ["Continue"], size)
+	_art_call(main, "finish_vignette")
+	_expect(GameManager.art_shot == "fall", "the vignette does not advance the picture")
+	var fallen_text := _shown_text(main)
+	_expect(fallen_text.contains("outstretched hand"), "the fall tells him he is down in the snow")
+	_expect(not fallen_text.contains("Violet"), "the eyes stay unmentioned while he is down")
+	_expect(not fallen_text.to_lower().contains("eyes"), "the fall does not mention eyes")
+	_expect(not fallen_text.to_lower().contains("knee"), "the fall does not put the snow at his knees")
+	var saved := GameManager.to_state()
+	GameManager.art_shot = "blizzard"
+	GameManager.art_vignette = 0.0
+	GameManager.apply_state(saved)
+	await get_tree().process_frame
+	_expect(GameManager.art_shot == "fall", "loading restores the fallen picture")
+	_expect(GameManager.art_vignette >= 0.7, "loading restores the vignette")
+	_expect(GameManager.beat == "prologue_eyes", "loading does not skip the eyes beat")
+	main.on_primary()
+	_expect(GameManager.art_shot == "eyes", "Continue reveals the eyes")
+	_art_call(main, "finish_motion")
+	await get_tree().process_frame
+	_expect(GameManager.art_shot == "eyes", "the eyes stay until the player continues")
+	_expect(_shown_text(main).contains("Violet"), "the eyes are named with the third picture")
 	for size in sizes:
 		await _fit_page(main, size)
 		_expect_on_screen(main, ["What are you?", "Get away from me!", "Is this the end?"], size)
 	main.on_opening_choice("ask")
+	main.on_opening_choice("away")
+	_expect(bool(GameManager.flags.get("eyes_ask", false)), "the eyes choice is still recorded")
+	_expect(not bool(GameManager.flags.get("eyes_away", false)), "a second click during the blackout does not take")
+	_expect(int(GameManager.personality["defiance"]) == 0, "the skipped choice does not add defiance")
+	_expect(GameManager.art_shot == "black", "the eyes choice starts the fade to black")
+	_art_call(main, "finish_motion")
 	await get_tree().process_frame
-	main.on_opening_choice("collapse")
+	_expect(GameManager.beat == "day1_hands", "black completes into the waking scene")
+	_expect(GameManager.art_shot == "wake", "the hearth fades in with his eyes barely open")
+	_expect(not GameManager.art_busy, "the first waking continue is ready")
+	_expect(_button_containing(main, "Pull your hands back") == null, "the hand choice waits until he can see her")
+	_art_call(main, "finish_motion")
+	_expect(GameManager.art_shot == "wake", "the closed eyes do not open on their own")
+	main.on_primary()
+	main.on_primary()
+	_expect(GameManager.art_shot == "wake_open", "one continue starts opening his eyes")
+	_expect(GameManager.art_busy, "a second click does not skip the reveal")
+	_art_call(main, "finish_motion")
 	await get_tree().process_frame
+	_expect(not GameManager.art_busy, "the opened eyes wait for the next continue")
+	_expect(_art_get(main, "plate_id") == "hold", "opening his eyes keeps the same picture")
+	_expect(_art_get(main, "frame_scale") == Vector2.ONE, "the eyelid reveal does not zoom")
+	_expect(_button_containing(main, "Pull your hands back") != null, "the hand choice is there once he can see her")
+	var spoken := OpeningFlow.player_text()
+	_expect(spoken.contains("cold as the snow itself"), "Seren says his hands are cold as the snow")
+	_expect(not spoken.contains("colder than the bowl"), "the bowl comparison is gone")
+	_expect(spoken.contains("leaves you the fireside"), "asking Seren for quiet has a response")
+	_expect(not spoken.contains("kneeling beside"), "the waking narration does not place her again")
+	_expect(not spoken.contains("voice stays quiet"), "the waking narration does not describe her voice")
+	_expect(not spoken.to_lower().contains("knee"), "no line puts the snow at his knees")
+	_expect(not spoken.contains("protagonist_wakes_first_time"), "the old hearth crop is not in the narration")
+	main.on_primary()
+	_expect(GameManager.art_shot == "wake_open", "another continue does not leave the hand-holding picture")
+	_expect(_art_get(main, "plate_id") == "hold", "her face stays on the same picture")
+	_expect(_art_get(main, "plate_file", ["hold"]) == "seren_hand_choice_stay.png", "staying shows her still holding his hand")
+	_expect(_art_get(main, "plate_file", ["apart"]) == "seren_hand_choice_pull_away.png", "pulling away shows his hand drawing back")
+	var before_choice := GameManager.to_state()
+	main.on_opening_choice("accept")
+	await get_tree().process_frame
+	_expect(bool(GameManager.flags.get("hands_accept", false)), "leaving his hands is still recorded")
+	_expect(int(GameManager.personality["vulnerability"]) == 1, "leaving his hands still adds vulnerability")
+	_expect(int(GameManager.personality["independence"]) == 0, "leaving his hands does not add independence")
+	_expect(_art_get(main, "plate_id") == "hold", "leaving his hands shows her holding on")
+	_expect(_art_get(main, "frame_scale") == Vector2.ONE, "the holding picture stays full frame")
+	GameManager.apply_state(before_choice)
+	await get_tree().process_frame
+	_expect(not bool(GameManager.flags.get("hands_accept", false)), "the stay check does not keep that flag")
+	_expect(GameManager.art_shot == "wake_open", "the choice check returns to the open-eyed picture")
 	main.on_opening_choice("withdraw")
+	main.on_opening_choice("accept")
+	_expect(bool(GameManager.flags.get("hands_withdraw", false)), "pulling away is still recorded")
+	_expect(not bool(GameManager.flags.get("hands_accept", false)), "a second click does not also leave his hands")
+	_expect(int(GameManager.personality["independence"]) == 1, "pulling away still adds independence")
+	_expect(int(GameManager.personality["vulnerability"]) == 0, "the skipped hand choice adds nothing")
+	_expect(GameManager.art_shot == "wake_apart", "pulling away uses the separated hands")
+	_expect(_art_get(main, "plate_id") == "apart", "pulling away shows the drawing-back picture")
+	_expect(_art_get(main, "frame_scale") == Vector2.ONE, "the drawing-back picture stays full frame")
 	await get_tree().process_frame
 	main.on_opening_choice("companions")
 	await get_tree().process_frame
@@ -398,6 +492,41 @@ func _rich_labels(node: Node) -> Array[RichTextLabel]:
 	for child in node.get_children():
 		found.append_array(_rich_labels(child))
 	return found
+
+
+func _art_call(main: Node, method: String) -> void:
+	var art := main.find_child("OpeningArt", true, false)
+	_expect(art != null, "the opening pictures should be on the page")
+	if art != null:
+		art.call(method)
+
+
+func _shown_text(main: Node) -> String:
+	var parts: PackedStringArray = []
+	var labels: Array[Label] = []
+	var rich: Array[RichTextLabel] = []
+	_collect_text(main, labels, rich)
+	for label in labels:
+		parts.append(label.text)
+	for block in rich:
+		parts.append(block.text)
+	return "\n".join(parts)
+
+
+func _collect_text(node: Node, labels: Array[Label], rich: Array[RichTextLabel]) -> void:
+	if node is Label:
+		labels.append(node)
+	elif node is RichTextLabel:
+		rich.append(node)
+	for child in node.get_children():
+		_collect_text(child, labels, rich)
+
+
+func _art_get(main: Node, method: String, args: Array = []) -> Variant:
+	var art := main.find_child("OpeningArt", true, false)
+	if art == null:
+		return null
+	return art.callv(method, args)
 
 
 func _button_containing(node: Node, snippet: String) -> Button:

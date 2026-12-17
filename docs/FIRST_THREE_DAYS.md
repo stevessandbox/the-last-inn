@@ -29,29 +29,27 @@ Nothing below decides Seren's research, Mirelle's exile, Vesper's past, the viol
 
 ### The snow
 
-Wind. No path. The cold has moved from the protagonist's coat into their teeth. A shape that might be a tree. Then eyes, violet, level with a standing person, steady in a way the snow is not. They do not blink when the flakes hit them.
-
-The protagonist takes one step toward them, or away. It does not matter. The snow comes up.
+Wind. No path. The cold has moved from the protagonist's coat into their teeth. The others are gone. He keeps moving, and the snow fills the tracks. He goes down. Snow gathers against an outstretched hand, and the cold is already through his clothes. In the treeline, two violet eyes, about the height of a person standing. They do not blink. He can ask what they are, tell them to get away, or ask if this is the end. Then the snow comes up over him.
 
 ### The fire
 
-Heat on one side of the face. Wool. The smell of broth and pipe smoke. Seren is kneeling, both hands around one of theirs, working the fingers as if she is counting them back. She is reserved with strangers, and she is doing something useful, so her voice stays quiet and exact.
+Heat on one side of the face. Wool. The smell of broth and pipe smoke. A pair of hands works warmth back into his fingers.
 
-**Seren:** "There you are. Don't sit up yet. Your hands are still colder than the bowl."
+**Seren:** "There you are. Don't sit up yet. Your hands are still cold as the snow itself."
 
 She does not ask who they are. She watches the colour in the fingers.
 
-The innkeeper sets the bowl where they can reach it. He looks them over the way he would look at a shutter, checking it will hold. Curt, not unkind.
+The innkeeper sets the bowl where they can reach it. He looks them over, seeming satisfied that they're all right.
 
 **Innkeeper:** "You're at the Last Inn. Soup's hot. That's the important part."
 
 **Protagonist:** "Thank you. Where is this?"
 
-**Innkeeper:** "I just said." He sits. The pipe takes a moment. "Mountains ate the road. You're lucky the door was still downhill of you."
+**Innkeeper:** "I just said." He sits. The pipe takes a moment. "The mountains took the road. I was out checking the traps. Found you in the snow, this side of the trees. You weren't answering."
 
-Seren sits back on her heels, giving them the bowl and not quite leaving.
+Seren gives them the bowl.
 
-**Seren:** "I found you against the step. Or the step found you. You weren't answering."
+**Seren:** "He brought you in. I stayed with your hands."
 
 ### What they tell
 
@@ -60,18 +58,18 @@ Three ways to answer him. None of them explains the eyes. None of them spends an
 | Choice | What they stress | What the room does |
 |---|---|---|
 | The companions | Names if the player has them, or only "my party." The storm split them. | Seren listens as if memorising a list. The innkeeper nods once. This is the plainest thanks. |
-| The struggle | Cold, no path, the door they almost missed | He respects the practical version. Seren looks at their hands again. |
+| The struggle | Lost in the cold. They don't remember much after that | He has already said where he found them. Seren looks at their hands again. |
 | The eyes | Violet, watching, then nothing | Seren goes still. She does not offer a theory. The innkeeper squints at the fire, not at them. |
 
 If they mention the eyes:
 
 **Innkeeper:** "The snow shows you things. Eat."
 
-**Seren:** "I didn't see anyone else on the step." A pause. "That isn't the same as saying you didn't."
+**Seren:** "I wasn't there when he found you." A pause. "That isn't the same as saying no one was."
 
 She will not be pressed into a guess. If they stay on it, she returns to the fingers: "These first. Then questions."
 
-He smokes, then comes to the other matter himself.
+He smokes for a moment, then changes the subject.
 
 **Innkeeper:** "You with the boy who lost the horses? He came in yesterday, half frozen, talking like the hill took them on purpose."
 
@@ -87,9 +85,11 @@ That is the bargain. It is not a contract negotiation, and he does not stop to a
 
 **Seren**, when the innkeeper has turned to his pipe: "I'll sit a little longer. In case the cold comes back."
 
-She says it as a practical offer. Staying is the first small closeness, and it asks nothing romantic in return.
+She says she will sit a little longer, in case the cold comes back. If they ask for quiet, she nods, gets up, and leaves them the fireside. That asks nothing of her trust.
 
-**Unresolved, and not to be answered in this scene.** What the eyes were. Whether Seren carried them in alone. How long "a few hours" was. Whether anyone else saw the eyes. The prologue shows them only to the protagonist.
+**Decided for this scene.** The innkeeper found them in the snow near the trees, while he was checking his traps. He brought them in. Seren looked after them once they were inside. They do not remember the inn, or its door, from before they woke.
+
+**Unresolved, and not to be answered in this scene.** What the eyes were. How long they were out. Whether anyone else saw the eyes. The prologue shows them only to the protagonist.
 
 ---
 

@@ -40,6 +40,12 @@ static func choice(beat_id: String, choice_id: String) -> Dictionary:
 
 static func visible_lines(beat_id: String) -> PackedStringArray:
 	var data := beat(beat_id)
+	if beat_id == "prologue_eyes" and GameManager.art_shot != "eyes":
+		var fallen: PackedStringArray = []
+		for line in data.get("fallen", []):
+			fallen.append(str(line))
+		if not fallen.is_empty():
+			return fallen
 	var lines: PackedStringArray = []
 	for raw in data.get("extra_if", []):
 		if typeof(raw) != TYPE_DICTIONARY:
@@ -51,6 +57,14 @@ static func visible_lines(beat_id: String) -> PackedStringArray:
 			lines.append(str(line))
 	for line in data.get("lines", []):
 		lines.append(str(line))
+	for raw in data.get("after_if", []):
+		if typeof(raw) != TYPE_DICTIONARY:
+			continue
+		var later: Dictionary = raw
+		if not bool(GameManager.flags.get(str(later.get("flag", "")), false)):
+			continue
+		for line in later.get("lines", []):
+			lines.append(str(line))
 	return lines
 
 
@@ -60,8 +74,15 @@ static func player_text() -> String:
 	for beat_id in beats.keys():
 		var data: Dictionary = beats[beat_id]
 		parts.append(str(data.get("title", "")))
+		for line in data.get("fallen", []):
+			parts.append(str(line))
 		for line in data.get("lines", []):
 			parts.append(str(line))
+		for raw in data.get("after_if", []):
+			if typeof(raw) != TYPE_DICTIONARY:
+				continue
+			for line in raw.get("lines", []):
+				parts.append(str(line))
 		for raw in data.get("extra_if", []):
 			if typeof(raw) != TYPE_DICTIONARY:
 				continue

@@ -18,6 +18,9 @@ var _tools: HBoxContainer
 var _primary: Button
 var _save: Button
 var _load: Button
+const _OpeningArt := preload("res://scripts/ui/opening_art.gd")
+
+var _art: Control
 var _refresh_queued: bool = false
 
 
@@ -41,7 +44,35 @@ func on_legacy_game() -> void:
 
 
 func on_opening_choice(choice_id: String) -> void:
+	if GameManager.art_busy:
+		return
+	if GameManager.beat == "prologue_snow" and choice_id == "walk":
+		(_art as Object).call("begin_fall")
+		GameManager.choose_opening(choice_id)
+		return
+	if GameManager.beat == "prologue_eyes" and GameManager.art_shot == "eyes":
+		(_art as Object).call("begin_black")
+		GameManager.choose_opening(choice_id)
+		return
+	if GameManager.beat == "prologue_collapse":
+		return
+	if GameManager.beat == "day1_hands" and GameManager.opening_choices_visible():
+		(_art as Object).call("settle_hands", choice_id)
+		GameManager.choose_opening(choice_id)
+		return
+	if not GameManager.opening_choices_visible():
+		return
 	GameManager.choose_opening(choice_id)
+
+
+func on_primary() -> void:
+	if GameManager.opening_wants_continue():
+		if GameManager.art_shot == "wake":
+			(_art as Object).call("open_eyes")
+		else:
+			(_art as Object).call("continue_from_fall")
+		return
+	on_advance()
 
 
 func on_opening_activity(activity_id: String) -> void:
@@ -89,6 +120,11 @@ func _build() -> void:
 	background.set_anchors_preset(Control.PRESET_FULL_RECT)
 	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(background)
+
+	_art = _OpeningArt.new()
+	_art.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_art)
 
 	_margin = MarginContainer.new()
 	_margin.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -177,7 +213,7 @@ func _build() -> void:
 	_actions = InnTheme.vbox(8)
 	_stack.add_child(_actions)
 	_primary = InnTheme.button("Continue", false)
-	_primary.pressed.connect(on_advance)
+	_primary.pressed.connect(on_primary)
 	_stack.add_child(_primary)
 
 
@@ -209,7 +245,16 @@ func _fit_panel_height() -> void:
 	if _scroll == null or size.y <= 0.0:
 		return
 	var needed := _stack.get_combined_minimum_size().y
-	var cap := size.y * 0.56
+	var top := float(_margin.get_theme_constant("margin_top"))
+	var bottom := float(_margin.get_theme_constant("margin_bottom"))
+	var pad_y := 26.0
+	var style := _panel.get_theme_stylebox("panel")
+	if style != null:
+		pad_y = style.get_content_margin(SIDE_TOP) + style.get_content_margin(SIDE_BOTTOM)
+	var tools_y := maxf(_tools.size.y, _tools.get_combined_minimum_size().y)
+	var fade_y := maxf(_fade.size.y, _fade.custom_minimum_size.y)
+	var chrome := tools_y + fade_y + top + bottom + pad_y
+	var cap := minf(size.y * 0.56, maxf(160.0, size.y - chrome - size.y * 0.25 - 4.0))
 	var height := minf(needed, cap)
 	var next := Vector2(0, height)
 	if _scroll.custom_minimum_size.distance_to(next) > 1.0:
@@ -241,13 +286,20 @@ func _refresh_now() -> void:
 	PhaseView.render(self, _content, _actions)
 	var show_primary := GameManager.phase != GameManager.Phase.TITLE and GameManager.active_dialogue.is_empty()
 	if GameManager.mode == GameManager.Mode.OPENING:
-		show_primary = GameManager.clock_open and GameManager.phase != GameManager.Phase.TITLE
+		show_primary = GameManager.opening_wants_continue() or (GameManager.clock_open and GameManager.phase != GameManager.Phase.TITLE)
 	_primary.visible = show_primary
-	_primary.disabled = not GameManager.can_advance()
-	_primary.text = GameManager.primary_action_label()
+	if GameManager.opening_wants_continue():
+		_primary.disabled = false
+		_primary.text = "Continue"
+	else:
+		_primary.disabled = not GameManager.can_advance()
+		_primary.text = GameManager.primary_action_label()
 	_save.disabled = on_title
 	_load.disabled = not SaveManager.has_save()
 	_fit_panel()
+	if _art != null:
+		var show_art := GameManager.mode == GameManager.Mode.OPENING and not on_title and GameManager.phase != GameManager.Phase.EPILOGUE
+		(_art as Object).call("present", show_art, GameManager.beat)
 
 
 func _plate_text() -> String:
@@ -257,6 +309,8 @@ func _plate_text() -> String:
 		var speaker := CharacterManager.definition(GameManager.active_speaker)
 		return str(speaker.get("name", ""))
 	if GameManager.mode == GameManager.Mode.OPENING:
+		if GameManager.beat == "prologue_eyes" and GameManager.art_shot != "eyes":
+			return "The snow"
 		return str(OpeningFlow.beat(GameManager.beat).get("title", ""))
 	return ""
 

@@ -9,9 +9,9 @@
 
 The player is an adventurer travelling through a remote mountainous region with a small adventuring party.
 
-As the weather deteriorates, a terrible snowstorm separates the player from their companions. Exhausted, freezing, and barely able to see the path ahead, the player eventually discovers an isolated inn.
+As the weather deteriorates, a terrible snowstorm separates the player from their companions. Exhausted and freezing, the player loses consciousness in the snow near the trees. They wake at an isolated inn.
 
-The innkeeper takes them in.
+The innkeeper found them while checking traps outside, and brought them in. Seren helps care for them once they are inside. They do not remember the inn, or its door, from before they woke.
 
 The storm continues, however, and other travellers gradually arrive. Some are stranded, some are seeking refuge, and others appear to have reasons for being there that have little to do with the weather.
 
@@ -394,7 +394,78 @@ The established content boundary is mature but non-explicit romance:
 
 Do not include explicit sexual activity, graphic sexual descriptions, or explicit sexual imagery.
 
-# 8. Character Voice Reference
+# 8. Narrative Voice, Dialogue and Prose Style
+
+These are project-wide writing standards. They apply to the opening and to every chapter after it: scene narration, dialogue, the protagonist's own observations, romance, activities, the rooms and the weather, arrivals and departures, and endings. They sit alongside the tone in section 7. They do not replace a character's personality, or a decision already made about the story.
+
+The narration is the protagonist noticing and remembering. It is not a narrator explaining the scene to the player.
+
+**Show what happens. Don't explain what it means.**
+
+## Natural, conversational dialogue
+
+Characters should sound like people talking, not like an author delivering fantasy prose.
+
+- Use ordinary conversational language, and contractions where a person would use them.
+- Give each character a recognisable voice without making the voice a trick.
+- Let a conversation move. People pause, interrupt, change the subject, and answer with less than a speech.
+- Do not make every line sound like a line worth quoting.
+- Avoid elaborate, cryptic, or theatrical phrasing. Mystery comes from what is withheld, not from a confusing sentence.
+
+## Restrained, observational narration
+
+Describe what the protagonist can see, hear, smell, feel, and recall.
+
+- Do not explain an emotion that a face, a gesture, or the dialogue has already shown.
+- Do not spell out what a gesture "really" means.
+- Do not close a moment with a sentence that tells the player how to file it. "That is all" is the sort of ending to avoid.
+- Do not narrate an action the current illustration already makes plain.
+- Do not repeat a fact the player has already been given.
+- Prefer a plain observation to a literary one. Atmosphere can stay. The sentence does not have to be cryptic to be quiet.
+
+## Warmth without overexplaining
+
+The voice can be warm. Warmth should come from a small gesture or an ordinary remark, not from the narration announcing that a moment is tender.
+
+- Strangers do not start familiar. Concern can be practical before it is personal.
+- Restrained is not the same as cold. Silence and an understated gesture can carry the feeling.
+- Keep the sensory detail that makes a room or a night feel lived in.
+
+## Natural scene transitions
+
+A conversation should turn the way a conversation turns.
+
+- Prefer "He smokes for a moment, then changes the subject" to a description of someone deciding to raise another matter.
+- Do not decorate a simple action. A nod does not need to be a short nod, a careful nod, or a meaningful nod, unless the difference is something the protagonist would actually notice.
+- Let the next subject arrive. Do not announce that a transition is happening.
+
+## Narration and artwork
+
+Illustrated scenes already show where people are, how they are sitting, and what their hands are doing.
+
+- Use narration for what the picture cannot hold: temperature, smell, sound, pain, memory, and what someone says.
+- Keep the body in the writing consistent with the picture. If he is on the ground, do not have him take another step. If he has not seen the inn, do not have him remember its door.
+- Do not add a visual detail that the current scene contradicts.
+- Let the picture and the line do different work.
+
+## Trust the player
+
+- Do not explain every implication.
+- Do not tell the player how to read a person's behaviour.
+- Do not shut an emotional moment with a summary.
+- Ambiguity is welcome when the story means to leave something unknown. Confusing writing, or a gap the writer has not thought through, is not the same thing.
+
+## Preserve emotional substance
+
+These rules are for naturalness. They are not an instruction to thin the writing out.
+
+- Keep useful sensory detail.
+- Keep emotional context that the player could not get from the picture or from one line of dialogue.
+- Give an important moment room.
+- Use a fuller description when the scene actually wants it.
+- Do not reduce every scene to a short exchange of functional lines.
+
+# 9. Character Voice Reference
 
 These are starting points, not rigid rules.
 
@@ -408,7 +479,7 @@ These are starting points, not rigid rules.
 | Stablehand  | Earnest, nervous, straightforward.                                 |
 | Adventurers | Informal, experienced, varied personalities.                       |
 
-# 9. Narrative Design Principles
+# 10. Narrative Design Principles
 
 Every substantial conversation or event should accomplish at least one meaningful purpose:
 
@@ -458,7 +529,7 @@ The characters should gradually develop opinions, tensions, friendships, rivalri
 
 Their interactions should not always revolve around the player.
 
-# 10. Narrative Continuity and Content Standards
+# 11. Narrative Continuity and Content Standards
 
 Before adding new dialogue:
 
@@ -475,7 +546,7 @@ Do not use arbitrary stat changes to imply reactions that the dialogue never com
 
 Do not allow important choices to disappear without acknowledgment.
 
-# 11. Development Priorities
+# 12. Development Priorities
 
 Before expanding the dialogue library, establish the narrative foundations.
 
@@ -492,7 +563,7 @@ Recommended order:
 9. Identify how the player's choices affect the stories.
 10. Only then begin writing and implementing the dialogue.
 
-# 12. Status and Canon Rules
+# 13. Status and Canon Rules
 
 When working on this project, clearly distinguish:
 

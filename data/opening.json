@@ -65,17 +65,19 @@
       "lines": [
         "The wind has taken the path. The cold has got through your coat and into your teeth.",
         "You were with the others. Then the snow closed in, and they were gone.",
-        "Something ahead might be a tree. Then you see eyes. Violet, about the height of a person standing, and steadier than the snow. They don't blink when the flakes hit them."
+        "You keep moving. The snow fills your tracks before you can use them."
       ],
       "choices": [
-        {"id": "walk", "label": "Take a step. You couldn't say if it's toward them or away.", "next": "prologue_eyes"}
+        {"id": "walk", "label": "Take a step. You couldn't say which way is forward.", "next": "prologue_eyes"}
       ]
     },
     "prologue_eyes": {
       "title": "The eyes",
+      "fallen": [
+        "There's no one with you to ask. Snow gathers against your outstretched hand, and the cold is already seeping through your clothes."
+      ],
       "lines": [
-        "They're still there. You can't make out a face, or a body the storm will let you see.",
-        "There's no one with you to ask. The snow is already at your knees."
+        "In the treeline, two eyes. Violet, about the height of a person standing. They don't blink."
       ],
       "choices": [
         {"id": "ask", "label": "What are you?", "traits": {"curiosity": 1}, "flag": "eyes_ask", "next": "prologue_collapse"},
@@ -87,7 +89,7 @@
       "title": "The snow",
       "lines": [
         "The eyes don't answer. If they do, the wind takes it.",
-        "You manage one more step. You don't know which way. Then the snow comes up over you."
+        "Then the snow comes up over you."
       ],
       "choices": [
         {"id": "collapse", "label": "The cold closes over you.", "next": "day1_hands", "phase": "morning"}
@@ -98,8 +100,7 @@
       "lines": [
         "Heat on one side of your face. Wool. Broth, and pipe smoke.",
         "A pair of soft hands holds yours, gently rubbing warmth back into your fingers.",
-        "She's kneeling beside you. Her voice stays quiet.",
-        "Seren: \"There you are. Don't sit up yet. Your hands are still colder than the bowl.\"",
+        "Seren: \"There you are. Don't sit up yet. Your hands are still cold as the snow itself.\"",
         "She doesn't ask your name. She watches the colour in your fingers."
       ],
       "choices": [
@@ -111,32 +112,33 @@
     "day1_tell": {
       "title": "The fire",
       "extra_if": [
-        {"flag": "hands_withdraw", "lines": ["She lets go at once. She doesn't look hurt. She just stops."]},
-        {"flag": "hands_accept", "lines": ["She keeps on, patient, as if the cold is a job she hasn't finished."]},
+        {"flag": "hands_withdraw", "lines": ["She lets go."]},
+        {"flag": "hands_accept", "lines": ["She keeps hold of your hands."]},
         {"flag": "hands_warm", "lines": ["The corner of her mouth moves. She goes back to your fingers."]}
       ],
       "lines": [
-        "The innkeeper sets a bowl where you can reach it. He looks you over once, checking you're in one piece.",
+        "The innkeeper sets a bowl where you can reach it. He looks you over, seeming satisfied that you're all right.",
         "Innkeeper: \"You're at the Last Inn. Soup's hot. That's the important part.\"",
         "You thank him, and you ask where this is. He sits. The pipe takes a moment.",
-        "Innkeeper: \"I just said. The mountains took the road. You're lucky the door was still downhill of you.\"",
-        "Seren sits back on her heels. She gives you the bowl, and she doesn't quite leave.",
-        "Seren: \"I found you against the step. Or the step found you. You weren't answering.\"",
+        "Innkeeper: \"I just said. The mountains took the road.\"",
+        "Innkeeper: \"I was out checking the traps. Found you in the snow, this side of the trees. You weren't answering.\"",
+        "Seren gives you the bowl.",
+        "Seren: \"He brought you in. I stayed with your hands.\"",
         "He asks how you came to be out in his snow."
       ],
       "choices": [
         {"id": "companions", "label": "The storm split you from your companions.", "flag": "told_companions", "next": "day1_horses"},
-        {"id": "struggle", "label": "You were lost in the cold, and you nearly missed the door.", "flag": "told_struggle", "next": "day1_horses"},
+        {"id": "struggle", "label": "You were lost in the cold. You don't remember much after that, except...", "flag": "told_struggle", "next": "day1_horses"},
         {"id": "eyes", "label": "Violet eyes, watching, and then nothing.", "flag": "told_eyes", "next": "day1_horses"}
       ]
     },
     "day1_horses": {
       "title": "The fire",
       "extra_if": [
-        {"flag": "told_eyes", "lines": ["Seren goes still. She doesn't offer a theory.", "Innkeeper: \"The snow shows you things. Eat.\"", "Seren: \"I didn't see anyone else on the step.\" A pause. \"That isn't the same as saying you didn't.\""]}
+        {"flag": "told_eyes", "lines": ["Seren goes still.", "Innkeeper: \"The snow shows you things. Eat.\"", "Seren: \"I wasn't there when he found you.\" A pause. \"That isn't the same as saying no one was.\""]}
       ],
       "lines": [
-        "He smokes for a moment, then comes to the other matter himself.",
+        "He smokes for a moment, then changes the subject.",
         "Innkeeper: \"You with the boy who lost the horses? He came in yesterday, half frozen, talking like the hill took them on purpose.\"",
         "You shake your head. You're not with him. You had companions of your own. You can only hope they've found shelter from the storm.",
         "Innkeeper: \"Then we've two lots missing. Your people, and his horses. Storm didn't sort them out for us.\""
@@ -162,14 +164,16 @@
     },
     "day1_stay": {
       "title": "The fire",
-      "extra_if": [
-        {"flag": "bargain_grateful", "lines": ["He nods, short, and tips his chin at the bowl. \"Eat while it's hot. Bed's through there, by the kitchen.\""]},
-        {"flag": "bargain_independent", "lines": ["He takes that without fuss. \"Help when you're able. Bed's by the kitchen.\""]},
-        {"flag": "bargain_joke", "lines": ["He huffs. It might be a laugh. \"Eat first. Then the bed.\""]}
-      ],
       "lines": [
-        "Seren, once he has turned back to his pipe: \"I'll sit a little longer. In case the cold comes back.\"",
-        "She says it plainly. She is offering to stay. That is all."
+        "Seren, once he has turned back to his pipe: \"I'll sit a little longer. In case the cold comes back.\""
+      ],
+      "extra_if": [
+        {"flag": "bargain_grateful", "lines": ["He nods and tips his chin toward the bowl. \"Eat while it's hot. Bed's through there, by the kitchen.\""]},
+        {"flag": "bargain_independent", "lines": ["\"Help when you're able. Bed's by the kitchen.\""]},
+        {"flag": "bargain_joke", "lines": ["He huffs. \"Eat first. Then the bed.\""]}
+      ],
+      "after_if": [
+        {"flag": "seren_gave_space", "lines": ["She gives you a small nod. She gets up and leaves you the fireside."]}
       ],
       "choices": [
         {"id": "stay", "label": "Let her sit.", "flag": "seren_stayed", "open_clock": true},
