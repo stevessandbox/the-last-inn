@@ -17,6 +17,10 @@ const TIMING := {
 	"eyelid_open": 1.0,
 	"blur_closed": 1.0,
 	"blur_open": 0.0,
+	"drift_hold": 1.6,
+	"drift_close": 4.4,
+	"blink_close": 0.32,
+	"blink_open": 0.42,
 }
 
 const _FIRE_BEATS: PackedStringArray = [
@@ -37,10 +41,15 @@ var _vignette: ColorRect
 var _eyelid: ColorRect
 var _black: ColorRect
 var _tween: Tween
+var _blink_tween: Tween
 var _vignette_tween: Tween
 var _focus_shader: Shader
 var _cache: Dictionary = {}
 var _bound := false
+var _covering := false
+var _cover_swapped := false
+var _drifts := 0
+var _swaps := 0
 
 
 func _ready() -> void:
@@ -119,6 +128,43 @@ func open_eyes() -> void:
 	tw.tween_callback(_unlock)
 
 
+func begin_drift() -> void:
+	if _covering or GameManager.art_busy:
+		return
+	if GameManager.art_shot != "wake_room" and GameManager.art_shot != "wake_apart" and GameManager.art_shot != "wake_open":
+		return
+	_drifts += 1
+	_start_cover(float(TIMING["drift_hold"]), float(TIMING["drift_close"]), true)
+
+
+func begin_blink() -> bool:
+	if _covering or GameManager.art_busy:
+		return false
+	if GameManager.mode != GameManager.Mode.OPENING or not GameManager.can_advance():
+		return false
+	_start_cover(0.0, float(TIMING["blink_close"]), false)
+	return true
+
+
+func is_covering() -> bool:
+	return _covering
+
+
+func drift_count() -> int:
+	return _drifts
+
+
+func swap_count() -> int:
+	return _swaps
+
+
+func finish_if_covering() -> bool:
+	if not _covering:
+		return false
+	finish_motion()
+	return true
+
+
 func settle_hands(choice_id: String) -> void:
 	if GameManager.art_busy:
 		return
@@ -177,8 +223,11 @@ func begin_black() -> void:
 
 func finish_motion() -> void:
 	var guard := 0
-	while _tween != null and _tween.is_valid() and _tween.is_running() and guard < 80:
-		_tween.custom_step(0.5)
+	while guard < 80 and _motion_running():
+		if _tween != null and _tween.is_valid() and _tween.is_running():
+			_tween.custom_step(0.5)
+		if _blink_tween != null and _blink_tween.is_valid() and _blink_tween.is_running():
+			_blink_tween.custom_step(0.5)
 		guard += 1
 
 
@@ -240,6 +289,7 @@ func _stop_vignette() -> void:
 
 
 func _apply_saved() -> void:
+	_cancel_cover()
 	_stop_vignette()
 	if _tween != null and _tween.is_valid():
 		_tween.kill()
@@ -371,6 +421,74 @@ func _set_lid(value: float) -> void:
 	(_eyelid.material as ShaderMaterial).set_shader_parameter("openness", value)
 
 
+func _start_cover(hold: float, close: float, heavy: bool) -> void:
+	_covering = true
+	_cover_swapped = false
+	GameManager.art_busy = true
+	_raise_lids()
+	_set_lid(1.0)
+	if _blink_tween != null and _blink_tween.is_valid():
+		_blink_tween.kill()
+	_blink_tween = create_tween()
+	if hold > 0.0:
+		_blink_tween.tween_interval(hold)
+	_blink_tween.tween_method(_set_lid, 1.0, 0.0, close)
+	if heavy:
+		_blink_tween.parallel().tween_method(_set_blur, 0.0, 1.0, close)
+	_blink_tween.tween_callback(_swap_period)
+	GameManager.state_changed.emit()
+
+
+func _raise_lids() -> void:
+	z_index = 10
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	if _eyelid != null:
+		_eyelid.visible = true
+
+
+func _swap_period() -> void:
+	if _cover_swapped:
+		return
+	_cover_swapped = true
+	_swaps += 1
+	_set_lid(0.0)
+	if GameManager.can_advance():
+		GameManager.advance()
+	_blink_tween = create_tween()
+	_blink_tween.tween_method(_set_lid, 0.0, 1.0, float(TIMING["blink_open"]))
+	_blink_tween.tween_callback(_finish_cover)
+
+
+func _finish_cover() -> void:
+	_covering = false
+	_cover_swapped = false
+	z_index = 0
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if _eyelid != null:
+		_eyelid.visible = false
+	_set_lid(1.0)
+	GameManager.art_busy = false
+	GameManager.state_changed.emit()
+
+
+func _cancel_cover() -> void:
+	_covering = false
+	_cover_swapped = false
+	if _blink_tween != null and _blink_tween.is_valid():
+		_blink_tween.kill()
+	_blink_tween = null
+	z_index = 0
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if _eyelid != null:
+		_eyelid.visible = false
+
+
+func _motion_running() -> bool:
+	if _tween != null and _tween.is_valid() and _tween.is_running():
+		return true
+	return _blink_tween != null and _blink_tween.is_valid() and _blink_tween.is_running()
+
+
 func _set_blur(value: float) -> void:
 	for rect in [_front, _back]:
 		if rect.material is ShaderMaterial:
@@ -379,7 +497,7 @@ func _set_blur(value: float) -> void:
 
 func _hide_plates() -> void:
 	_stop_vignette()
-	if _tween != null and _tween.is_valid():
+	if not _covering and _tween != null and _tween.is_valid():
 		_tween.kill()
 	_front.modulate.a = 0.0
 	_back.modulate.a = 0.0
@@ -387,9 +505,10 @@ func _hide_plates() -> void:
 	_back.scale = Vector2.ONE
 	_front.material = null
 	_back.material = null
-	if _eyelid != null:
+	if _eyelid != null and not _covering:
 		_eyelid.visible = false
 	_black.modulate.a = 0.0
 	_set_progress(0.0)
 	GameManager.art_shot = ""
-	GameManager.art_busy = false
+	if not _covering:
+		GameManager.art_busy = false

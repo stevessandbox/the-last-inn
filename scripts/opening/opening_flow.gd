@@ -65,6 +65,9 @@ static func visible_lines(beat_id: String) -> PackedStringArray:
 			continue
 		for line in later.get("lines", []):
 			lines.append(str(line))
+	if GameManager.clock_open:
+		for line in data.get("closing", []):
+			lines.append(str(line))
 	return lines
 
 
@@ -83,6 +86,8 @@ static func player_text() -> String:
 				continue
 			for line in raw.get("lines", []):
 				parts.append(str(line))
+		for line in data.get("closing", []):
+			parts.append(str(line))
 		for raw in data.get("extra_if", []):
 			if typeof(raw) != TYPE_DICTIONARY:
 				continue

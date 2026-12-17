@@ -41,15 +41,19 @@ She does not ask who they are. She watches the colour in the fingers.
 
 The innkeeper sets the bowl where they can reach it. He looks them over, seeming satisfied that they're all right.
 
-**Innkeeper:** "You're at the Last Inn. Soup's hot. That's the important part."
+**Innkeeper:** "You're at the Last Inn. Soup's hot. Dig in when you're ready."
 
 **Protagonist:** "Thank you. Where is this?"
 
-**Innkeeper:** "I just said." He sits. The pipe takes a moment. "The mountains took the road. I was out checking the traps. Found you in the snow, this side of the trees. You weren't answering."
+He sits. He nods. The pipe takes a moment.
+
+**Innkeeper:** "As I said, the Last Inn. The mountain took the road."
+
+**Innkeeper:** "I was out checking the traps. Found you in the snow. You were out cold."
 
 Seren gives them the bowl.
 
-**Seren:** "He brought you in. I stayed with your hands."
+**Seren:** "He brought you in. I've been trying to warm your hands."
 
 ### What they tell
 
@@ -85,7 +89,7 @@ That is the bargain. It is not a contract negotiation, and he does not stop to a
 
 **Seren**, when the innkeeper has turned to his pipe: "I'll sit a little longer. In case the cold comes back."
 
-She says she will sit a little longer, in case the cold comes back. If they ask for quiet, she nods, gets up, and leaves them the fireside. That asks nothing of her trust.
+She says she will sit a little longer, in case the cold comes back. If they ask for quiet, she nods, gets up, and leaves them the fireside. That asks nothing of her trust. After either answer, his thoughts start to drift and the warmth of the fire grows distant. His eyes close. The same ending follows both choices, and it does not ask another question.
 
 **Decided for this scene.** The innkeeper found them in the snow near the trees, while he was checking his traps. He brought them in. Seren looked after them once they were inside. They do not remember the inn, or its door, from before they woke.
 

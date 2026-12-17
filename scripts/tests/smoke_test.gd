@@ -389,6 +389,7 @@ func _check_opening_art() -> void:
 	_expect(spoken.contains("cold as the snow itself"), "Seren says his hands are cold as the snow")
 	_expect(not spoken.contains("colder than the bowl"), "the bowl comparison is gone")
 	_expect(spoken.contains("leaves you the fireside"), "asking Seren for quiet has a response")
+	_expect(spoken.contains("grows distant"), "the fireside ends when his thoughts drift")
 	_expect(not spoken.contains("kneeling beside"), "the waking narration does not place her again")
 	_expect(not spoken.contains("voice stays quiet"), "the waking narration does not describe her voice")
 	_expect(not spoken.to_lower().contains("knee"), "no line puts the snow at his knees")
@@ -426,13 +427,43 @@ func _check_opening_art() -> void:
 	await get_tree().process_frame
 	main.on_opening_choice("grateful")
 	await get_tree().process_frame
+	_expect(not _shown_text(main).contains("grows distant"), "he does not drift before answering Seren")
+	var before_stay := GameManager.to_state()
+	main.on_opening_choice("space")
+	await get_tree().process_frame
+	var quiet := _shown_text(main)
+	_expect(quiet.contains("leaves you the fireside"), "asking for quiet still has its answer")
+	_expect(quiet.contains("grows distant"), "the quiet branch ends in the same drift")
+	_expect(GameManager.phase == GameManager.Phase.MORNING, "the drift starts before the afternoon")
+	_expect(bool(_art_get(main, "is_covering")), "asking for quiet closes his eyes")
+	_expect(int(_art_get(main, "drift_count")) == 1, "the quiet branch uses the one drift")
+	GameManager.apply_state(before_stay)
+	await get_tree().process_frame
+	_expect(not bool(GameManager.flags.get("seren_gave_space", false)), "the quiet check does not keep that flag")
 	main.on_opening_choice("stay")
 	await get_tree().process_frame
+	var stayed := _shown_text(main)
+	_expect(bool(GameManager.flags.get("seren_stayed", false)), "letting her sit is still recorded")
+	_expect(not stayed.contains("leaves you the fireside"), "letting her sit does not play the quiet answer")
+	_expect(stayed.contains("grows distant"), "letting her sit ends in the same drift")
+	_expect(GameManager.phase == GameManager.Phase.MORNING, "letting her sit does not skip the drift")
+	_expect(int(_art_get(main, "drift_count")) == 2, "both branches share the drift, one at a time")
+	var swaps_before := int(_art_get(main, "swap_count"))
 	main.on_advance()
 	await get_tree().process_frame
+	_expect(GameManager.phase == GameManager.Phase.AFTERNOON, "finishing the drift reveals the afternoon")
+	_expect(int(_art_get(main, "swap_count")) == swaps_before + 1, "the afternoon arrives on one blink")
 	for size in sizes:
 		await _fit_page(main, size)
 		_expect_on_screen(main, ["Feed the chickens", "Replenish their hay", "Sweep the front room", "Sit with Seren"], size)
+	main.on_advance()
+	_expect(GameManager.phase == GameManager.Phase.AFTERNOON, "a blink does not change the period before the eyes close")
+	_expect(bool(_art_get(main, "is_covering")), "afternoon into evening starts a blink")
+	main.on_advance()
+	await get_tree().process_frame
+	_expect(GameManager.phase == GameManager.Phase.EVENING, "the evening blink opens on supper")
+	_expect(int(_art_get(main, "swap_count")) == swaps_before + 2, "mashing the blink does not play it twice")
+	_expect(not bool(_art_get(main, "is_covering")), "the evening blink finishes clear")
 	main.queue_free()
 
 

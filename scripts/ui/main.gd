@@ -60,6 +60,10 @@ func on_opening_choice(choice_id: String) -> void:
 		(_art as Object).call("settle_hands", choice_id)
 		GameManager.choose_opening(choice_id)
 		return
+	if GameManager.beat == "day1_stay" and (choice_id == "stay" or choice_id == "space") and GameManager.opening_choices_visible():
+		GameManager.choose_opening(choice_id)
+		(_art as Object).call("begin_drift")
+		return
 	if not GameManager.opening_choices_visible():
 		return
 	GameManager.choose_opening(choice_id)
@@ -80,6 +84,11 @@ func on_opening_activity(activity_id: String) -> void:
 
 
 func on_advance() -> void:
+	if GameManager.mode == GameManager.Mode.OPENING and _art != null:
+		if bool((_art as Object).call("finish_if_covering")):
+			return
+		if GameManager.can_advance() and bool((_art as Object).call("begin_blink")):
+			return
 	GameManager.advance()
 
 
@@ -286,7 +295,7 @@ func _refresh_now() -> void:
 	PhaseView.render(self, _content, _actions)
 	var show_primary := GameManager.phase != GameManager.Phase.TITLE and GameManager.active_dialogue.is_empty()
 	if GameManager.mode == GameManager.Mode.OPENING:
-		show_primary = GameManager.opening_wants_continue() or (GameManager.clock_open and GameManager.phase != GameManager.Phase.TITLE)
+		show_primary = not GameManager.art_busy and (GameManager.opening_wants_continue() or (GameManager.clock_open and GameManager.phase != GameManager.Phase.TITLE))
 	_primary.visible = show_primary
 	if GameManager.opening_wants_continue():
 		_primary.disabled = false
