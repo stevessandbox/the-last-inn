@@ -71,7 +71,7 @@ The prototype already separates rules from the screen. These are the pieces a la
 | `CharacterManager` | Three people, four stats, and a job flag that removes them from evening talk. Vesper's lock is special-cased. |
 | `EventManager` / `DialogueManager` | JSON scenes chosen by day, phase, flags, and stats. One shared effect list. |
 | `SaveManager` | One slot, version 1. |
-| `scripts/ui/` | Presents that day. The title still says the player inherited the inn. |
+| `scripts/ui/` | Presents that day. The title screen follows the approved premise. The week after it still speaks as if the player keeps the inn. |
 
 ```mermaid
 flowchart TD

@@ -189,7 +189,7 @@ func phase_title() -> String:
 
 func header_status() -> String:
 	if phase == Phase.TITLE:
-		return "A frontier inn"
+		return "A door in the storm"
 	if phase == Phase.EPILOGUE:
 		return "After %d nights" % day
 	return "Day %d   ·   %s" % [day, phase_title()]

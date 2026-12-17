@@ -25,7 +25,7 @@ The player's lost companions and the three adventurers who return from the storm
 
 ### Player as owner
 
-The title screen says the player inherited the inn (`scripts/ui/phase_view.gd`). Mirelle's scenes call the ledger and the predecessor "yours." The wanted traveller, the west beam, the grain, and the fog all let the player decide for the household: who sleeps here, whether the beam is braced, what the inn buys, and who is sent into the weather.
+The title screen has been rewritten. It no longer says the player inherited the inn. Mirelle's scenes still call the ledger and the predecessor "yours." The wanted traveller, the west beam, the grain, and the fog all let the player decide for the household: who sleeps here, whether the beam is braced, what the inn buys, and who is sent into the weather.
 
 The innkeeper keeps the house and its rules. The protagonist is not the owner. Later gameplay direction, recorded in [decisions.md](decisions.md), adds that they stay by helping and can earn responsibility. They still do not run the ledger. The proposal for that work is [TECHNICAL_DESIGN_PROPOSAL.md](TECHNICAL_DESIGN_PROPOSAL.md).
 

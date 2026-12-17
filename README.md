@@ -2,7 +2,7 @@
 
 A dark-fantasy romance about people sheltering at an isolated inn during a storm that is not entirely natural. The approved story direction is [docs/NARRATIVE_DIRECTION.md](docs/NARRATIVE_DIRECTION.md). The innkeeper-and-helper role, and a proposal for the day's work, are in [docs/decisions.md](docs/decisions.md) and [docs/TECHNICAL_DESIGN_PROPOSAL.md](docs/TECHNICAL_DESIGN_PROPOSAL.md). How the current build moves off the old premise is in [docs/MIGRATION_PLAN.md](docs/MIGRATION_PLAN.md).
 
-The playable build is still the Milestone 1 prototype: the player inherits the inn, and Seren, Mirelle, and Vesper still have their original roles. That story is retained in data until it is replaced. It is not the approved premise. There are no illustrations yet.
+The start screen now follows the approved premise: a stranded adventurer, taken in by the innkeeper, among other travellers. The rest of the playable week is still the Milestone 1 prototype. Seren, Mirelle, and Vesper still have their original roles, and the player still spends the inn's gold, food, and supplies. That story is retained in data until it is replaced. It is not the approved premise. There are no illustrations yet.
 
 ## Run
 

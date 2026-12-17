@@ -51,11 +51,21 @@ The cast in `data/characters.json`, the six events, and the dialogue beats are t
 
 ## Done in the prototype, still not the approved game
 
+- The heir premise is obsolete. The start screen now introduces a stranded adventurer, the innkeeper's shelter, other travellers, and a storm that is not explained. That copy is presentation for the approved premise. It is not a new scene from the first three days.
 - Characters keep independent routines. The player no longer assigns those jobs. The old consequences still happen because the characters do the work themselves.
 - Occupied people can be found and spoken to. The common room says when it is empty. Those sentences are prototype copy.
 - The test window is a larger windowed desktop size. It is not the commercial resolution.
 
-Still ahead, and not started by that change: the approved premise in the playable text, the first three days, hour-based activities, personal histories, and the storm. Those remain the outstanding questions below.
+## Still contradicting the approved premise
+
+These stay in the build because removing them would break the playable week. They should be rewritten or retired in a later pass, not patched line by line into false canon.
+
+- **Recommend rewrite.** Morning, afternoon, the night report, and the epilogue still speak as if the player counts the inn's money, buys its stores, and is known in the villages. Save used to say "ledger" on the menu; that menu line is gone. The night report still says "Ledger."
+- **Recommend rewrite.** `data/characters.json` still titles Seren the Fallen Knight, Mirelle the Forbidden Scholar, and Vesper a broker. Their summaries and routines match those old roles. Approved identities are the reverse for Seren and Mirelle, and Vesper's past stays undisclosed.
+- **Recommend rewrite.** All six events and the dialogue in `data/dialogue.json` and `data/events.json`. They use rain and fog, a player who owns the door, the cellar, and "my house," a mercenary and a king's leash, and Calder Venn. None of that is the snowstorm opening.
+- **Recommend redesign, then retire the player-owned books.** Gold, food, supplies, and reputation still run the week. See the provisional table above. Under the approved direction those stores belong to the innkeeper. The pills can stay until a later task decides whether the player ever sees his numbers.
+
+Still ahead: the first three days, hour-based activities, personal histories, and the storm. Those remain the outstanding questions below.
 
 ## Outstanding questions
 

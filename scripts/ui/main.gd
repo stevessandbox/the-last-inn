@@ -57,12 +57,12 @@ func on_dismiss_dialogue() -> void:
 
 func on_save() -> void:
 	var error := SaveManager.save_game()
-	_set_status("The ledger is stored." if error == "" else error)
+	_set_status("Saved." if error == "" else error)
 
 
 func on_load() -> void:
 	var error := SaveManager.load_game()
-	_set_status("The ledger is restored." if error == "" else error)
+	_set_status("Restored." if error == "" else error)
 
 
 func _build() -> void:

@@ -21,13 +21,13 @@ static func render(host: Node, content: VBoxContainer) -> void:
 
 static func _title(host: Node, content: VBoxContainer) -> void:
 	content.add_child(InnTheme.label("The Last Inn", 40, InnTheme.CREAM))
-	content.add_child(InnTheme.label("A dark fantasy management story.", 18, InnTheme.GOLD))
-	content.add_child(InnTheme.body("You have inherited an isolated inn on a deteriorating frontier. Travellers, mercenaries, scholars and outcasts still find the door. Keep the house standing, and learn who is worth keeping inside it."))
-	content.add_child(InnTheme.body("Seven days. Three guests. The roads are already failing."))
-	var new_game := InnTheme.button("Begin a new week", false)
+	content.add_child(InnTheme.label("Shelter, strangers, and a storm that will not pass.", 18, InnTheme.GOLD))
+	content.add_child(InnTheme.body("The snow took the road, and your companions with it. Half frozen, you find an isolated inn. The innkeeper takes you in. There is a bed, if you will help. The house remains his."))
+	content.add_child(InnTheme.body("Others come in out of the same weather. Some are only stranded. Some have reasons of their own. What you learn about them, and what you choose, will matter more than getting through the night. The storm is not finished with any of you."))
+	var new_game := InnTheme.button("Begin", false)
 	new_game.pressed.connect(host.on_new_game)
 	content.add_child(new_game)
-	var continue_game := InnTheme.button("Continue from the ledger", false)
+	var continue_game := InnTheme.button("Continue", false)
 	continue_game.disabled = not SaveManager.has_save()
 	continue_game.pressed.connect(host.on_load)
 	content.add_child(continue_game)
