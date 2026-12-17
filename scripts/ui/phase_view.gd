@@ -23,8 +23,6 @@ static func render(host: Node, story: VBoxContainer, actions: VBoxContainer) -> 
 
 
 static func _title(host: Node, story: VBoxContainer, actions: VBoxContainer) -> void:
-	story.add_child(InnTheme.label("The Last Inn", 40, InnTheme.CREAM))
-	story.add_child(InnTheme.label("Shelter, strangers, and a storm that will not pass.", 18, InnTheme.GOLD))
 	story.add_child(InnTheme.body("The snow took the road, and your companions with it. Half frozen, you find an isolated inn. The innkeeper takes you in."))
 	var box := InnTheme.vbox(8)
 	var new_game := InnTheme.button("Begin", false)
@@ -123,7 +121,6 @@ static func _add_dialogue(host: Node, story: VBoxContainer, actions: VBoxContain
 	var speaker := CharacterManager.definition(GameManager.active_speaker)
 	var node := GameManager.active_dialogue
 	var box := InnTheme.vbox(8)
-	box.add_child(InnTheme.label(str(speaker.get("name", "Conversation")), 22, InnTheme.GOLD))
 	box.add_child(InnTheme.label(str(speaker.get("title", "")), 16, InnTheme.MUTED))
 	var lead := CharacterManager.encounter_line(GameManager.active_speaker)
 	if lead != "" and not _lines_include(node.get("lines", []), lead):

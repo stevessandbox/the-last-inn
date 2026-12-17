@@ -1,18 +1,20 @@
 extends Control
-## Presents the campaign. Rules live in the managers; this scene only shows them.
+## Presents the campaign. The scene fills the window. Text sits in a veil along the bottom.
 
 
 var _status: Label
 var _header: Label
-var _gold: Label
-var _food: Label
-var _supplies: Label
-var _reputation: Label
+var _plate: Label
+var _hero: Control
+var _stage: Control
+var _fade: TextureRect
+var _panel: PanelContainer
+var _scroll: ScrollContainer
+var _stack: VBoxContainer
 var _content: VBoxContainer
 var _actions: VBoxContainer
-var _rail: PanelContainer
 var _margin: MarginContainer
-var _resources: HBoxContainer
+var _tools: HBoxContainer
 var _primary: Button
 var _save: Button
 var _load: Button
@@ -22,7 +24,7 @@ var _refresh_queued: bool = false
 func _ready() -> void:
 	InnTheme.apply(self)
 	_build()
-	resized.connect(_fit_measure)
+	resized.connect(_fit_panel)
 	GameManager.state_changed.connect(_refresh)
 	InnManager.resources_changed.connect(_refresh_resources)
 	_refresh_now()
@@ -90,106 +92,132 @@ func _build() -> void:
 
 	_margin = MarginContainer.new()
 	_margin.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_margin.add_theme_constant_override("margin_left", 28)
-	_margin.add_theme_constant_override("margin_right", 28)
-	_margin.add_theme_constant_override("margin_top", 16)
-	_margin.add_theme_constant_override("margin_bottom", 12)
+	_margin.add_theme_constant_override("margin_left", 36)
+	_margin.add_theme_constant_override("margin_right", 36)
+	_margin.add_theme_constant_override("margin_top", 8)
+	_margin.add_theme_constant_override("margin_bottom", 16)
 	add_child(_margin)
-	_fit_measure()
 
-	var root := InnTheme.vbox(10)
-	root.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	root.clip_contents = true
-	_margin.add_child(root)
+	var column := InnTheme.vbox(0)
+	column.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_margin.add_child(column)
 
-	var header := HBoxContainer.new()
-	header.add_theme_constant_override("separation", 16)
-	_header = InnTheme.label("", 22, InnTheme.CREAM)
+	_tools = HBoxContainer.new()
+	_tools.add_theme_constant_override("separation", 8)
+	_header = InnTheme.label("", 15, InnTheme.MUTED)
 	_header.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	header.add_child(_header)
-	var mark := InnTheme.label("Prototype", 14, InnTheme.BURGUNDY)
-	mark.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
-	mark.size_flags_horizontal = Control.SIZE_SHRINK_END
-	header.add_child(mark)
-	root.add_child(header)
-
-	_resources = HBoxContainer.new()
-	_resources.add_theme_constant_override("separation", 8)
-	_gold = _pill(_resources)
-	_food = _pill(_resources)
-	_supplies = _pill(_resources)
-	_reputation = _pill(_resources)
-	root.add_child(_resources)
-
-	var stage := HBoxContainer.new()
-	stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	stage.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	stage.add_theme_constant_override("separation", 16)
-	root.add_child(stage)
-
-	var story_scroll := _scroll()
-	story_scroll.size_flags_stretch_ratio = 3.0
-	stage.add_child(story_scroll)
-	_content = InnTheme.vbox(10)
-	story_scroll.add_child(_content)
-
-	_rail = InnTheme.card()
-	_rail.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_rail.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_rail.size_flags_stretch_ratio = 2.0
-	_rail.custom_minimum_size = Vector2(320, 0)
-	stage.add_child(_rail)
-	var rail_scroll := _scroll()
-	_rail.add_child(rail_scroll)
-	_actions = InnTheme.vbox(10)
-	rail_scroll.add_child(_actions)
-
-	var footer := HBoxContainer.new()
-	footer.add_theme_constant_override("separation", 8)
-	_save = InnTheme.button("Save", false)
-	_save.custom_minimum_size = Vector2(108, 40)
-	_save.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	_save.pressed.connect(on_save)
-	footer.add_child(_save)
-	_load = InnTheme.button("Load", false)
-	_load.custom_minimum_size = Vector2(108, 40)
-	_load.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	_load.pressed.connect(on_load)
-	footer.add_child(_load)
-	_status = InnTheme.label("", 15, InnTheme.MUTED)
-	_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_header.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_tools.add_child(_header)
+	_status = InnTheme.label("", 14, InnTheme.MUTED)
 	_status.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	footer.add_child(_status)
+	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_tools.add_child(_status)
+	_save = InnTheme.button("Save", false)
+	_save.custom_minimum_size = Vector2(84, 32)
+	_save.size_flags_horizontal = Control.SIZE_SHRINK_END
+	_save.pressed.connect(on_save)
+	_tools.add_child(_save)
+	_load = InnTheme.button("Load", false)
+	_load.custom_minimum_size = Vector2(84, 32)
+	_load.size_flags_horizontal = Control.SIZE_SHRINK_END
+	_load.pressed.connect(on_load)
+	_tools.add_child(_load)
+	column.add_child(_tools)
+
+	_stage = Control.new()
+	_stage.name = "SceneStage"
+	_stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_stage.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(_stage)
+
+	_hero = InnTheme.vbox(8)
+	_hero.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_hero.alignment = BoxContainer.ALIGNMENT_CENTER
+	_hero.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var title := InnTheme.label("The Last Inn", 48, InnTheme.CREAM)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_hero.add_child(title)
+	var subtitle := InnTheme.label("Shelter, strangers, and a storm that will not pass.", 20, InnTheme.GOLD)
+	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_hero.add_child(subtitle)
+	_stage.add_child(_hero)
+
+	_fade = TextureRect.new()
+	_fade.texture = _edge_fade()
+	_fade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_fade.stretch_mode = TextureRect.STRETCH_SCALE
+	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_fade.custom_minimum_size = Vector2(0, 56)
+	_fade.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	column.add_child(_fade)
+
+	_panel = PanelContainer.new()
+	_panel.name = "DialoguePanel"
+	_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_panel.size_flags_vertical = Control.SIZE_SHRINK_END
+	_panel.add_theme_stylebox_override("panel", InnTheme.veil())
+	column.add_child(_panel)
+
+	_scroll = ScrollContainer.new()
+	_scroll.name = "DialogueScroll"
+	_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	_scroll.clip_contents = true
+	_panel.add_child(_scroll)
+
+	_stack = InnTheme.vbox(8)
+	_stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_scroll.add_child(_stack)
+	_plate = InnTheme.label("", 20, InnTheme.GOLD)
+	_stack.add_child(_plate)
+	_content = InnTheme.vbox(6)
+	_stack.add_child(_content)
+	_actions = InnTheme.vbox(8)
+	_stack.add_child(_actions)
 	_primary = InnTheme.button("Continue", false)
-	_primary.custom_minimum_size = Vector2(240, 40)
-	_primary.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_primary.pressed.connect(on_advance)
-	footer.add_child(_primary)
-	root.add_child(footer)
+	_stack.add_child(_primary)
 
 
-func _fit_measure() -> void:
-	if _margin == null:
+func _edge_fade() -> GradientTexture2D:
+	var gradient := Gradient.new()
+	gradient.set_color(0, Color(0.055, 0.047, 0.04, 0.0))
+	gradient.set_color(1, Color(0.055, 0.047, 0.04, 0.84))
+	var texture := GradientTexture2D.new()
+	texture.gradient = gradient
+	texture.width = 4
+	texture.height = 64
+	texture.fill_from = Vector2(0, 0)
+	texture.fill_to = Vector2(0, 1)
+	return texture
+
+
+func _fit_panel() -> void:
+	if _margin == null or size.y <= 0.0:
 		return
-	var width := size.x
-	if width <= 0.0:
+	var side := clampf(size.x * 0.035, 28.0, 64.0)
+	_margin.add_theme_constant_override("margin_left", int(side))
+	_margin.add_theme_constant_override("margin_right", int(side))
+	var inner_w := maxf(280.0, size.x - side * 2.0 - 44.0)
+	_stack.custom_minimum_size.x = inner_w
+	call_deferred("_fit_panel_height")
+
+
+func _fit_panel_height() -> void:
+	if _scroll == null or size.y <= 0.0:
 		return
-	# Centre a wide column. The window is not a magnified 720p canvas, so extra pixels are layout, not scale.
-	var column := mini(int(width) - 48, 1720)
-	var side := maxi(24, int(float(int(width) - column) / 2.0))
-	_margin.add_theme_constant_override("margin_left", side)
-	_margin.add_theme_constant_override("margin_right", side)
-
-
-func _pill(parent: HBoxContainer) -> Label:
-	var panel := PanelContainer.new()
-	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	panel.add_theme_stylebox_override("panel", InnTheme.box(Color("1c1815"), Color("3d342e"), 4, 10))
-	var text := InnTheme.label("", 16, InnTheme.CREAM)
-	text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	panel.add_child(text)
-	parent.add_child(panel)
-	return text
+	var needed := _stack.get_combined_minimum_size().y
+	var cap := size.y * 0.56
+	var height := minf(needed, cap)
+	var next := Vector2(0, height)
+	if _scroll.custom_minimum_size.distance_to(next) > 1.0:
+		_scroll.custom_minimum_size = next
+	var overflow := needed > cap + 8.0
+	var mode := ScrollContainer.SCROLL_MODE_AUTO if overflow else ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	if _scroll.vertical_scroll_mode != mode:
+		_scroll.vertical_scroll_mode = mode
 
 
 func _refresh() -> void:
@@ -202,45 +230,43 @@ func _refresh() -> void:
 func _refresh_now() -> void:
 	_refresh_queued = false
 	UIManager.show(GameManager.phase_name())
-	_header.text = GameManager.header_status()
-	_refresh_resources()
+	var on_title := GameManager.phase == GameManager.Phase.TITLE
+	_hero.visible = on_title
+	_header.text = "" if on_title else GameManager.header_status()
+	_tools.visible = not on_title
+	_plate.text = _plate_text()
+	_plate.visible = _plate.text != ""
 	_clear(_content)
 	_clear(_actions)
 	PhaseView.render(self, _content, _actions)
-	_rail.visible = _actions.get_child_count() > 0
 	var show_primary := GameManager.phase != GameManager.Phase.TITLE and GameManager.active_dialogue.is_empty()
 	if GameManager.mode == GameManager.Mode.OPENING:
 		show_primary = GameManager.clock_open and GameManager.phase != GameManager.Phase.TITLE
 	_primary.visible = show_primary
 	_primary.disabled = not GameManager.can_advance()
 	_primary.text = GameManager.primary_action_label()
-	_save.disabled = GameManager.phase == GameManager.Phase.TITLE
+	_save.disabled = on_title
 	_load.disabled = not SaveManager.has_save()
+	_fit_panel()
+
+
+func _plate_text() -> String:
+	if GameManager.phase == GameManager.Phase.TITLE:
+		return ""
+	if not GameManager.active_dialogue.is_empty():
+		var speaker := CharacterManager.definition(GameManager.active_speaker)
+		return str(speaker.get("name", ""))
+	if GameManager.mode == GameManager.Mode.OPENING:
+		return str(OpeningFlow.beat(GameManager.beat).get("title", ""))
+	return ""
 
 
 func _refresh_resources() -> void:
-	if _gold == null:
-		return
-	var show_stores := GameManager.mode != GameManager.Mode.OPENING
-	if _resources != null:
-		_resources.visible = show_stores
-	_gold.text = "Gold  %d" % InnManager.gold
-	_food.text = "Food  %d" % InnManager.food
-	_supplies.text = "Supplies  %d" % InnManager.supplies
-	_reputation.text = "%s  %d" % [InnManager.reputation_label(), InnManager.reputation]
+	pass
 
 
 func _set_status(text: String) -> void:
 	_status.text = text
-
-
-func _scroll() -> ScrollContainer:
-	var scroll := BoundedScroll.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.clip_contents = true
-	return scroll
 
 
 func _clear(box: Node) -> void:
@@ -248,10 +274,3 @@ func _clear(box: Node) -> void:
 		var child := box.get_child(0)
 		box.remove_child(child)
 		child.free()
-
-
-class BoundedScroll extends ScrollContainer:
-	## The day's text can be longer than the window. The bar must not force that
-	## height onto the page, or the last card draws through the footer.
-	func _get_minimum_size() -> Vector2:
-		return Vector2(0, 160)

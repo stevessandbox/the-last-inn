@@ -5,7 +5,6 @@ extends RefCounted
 
 static func render(host: Node, story: VBoxContainer, actions: VBoxContainer) -> void:
 	var data := OpeningFlow.beat(GameManager.beat)
-	story.add_child(InnTheme.label(str(data.get("title", "The Last Inn")), 26, InnTheme.CREAM))
 	story.add_child(InnTheme.label(GameManager.trait_line(), 14, InnTheme.MUTED))
 	if GameManager.hours_budget > 0:
 		story.add_child(InnTheme.label("%d of %d hours left. You don't have to use them all." % [GameManager.hours_left, GameManager.hours_budget], 16, InnTheme.GOLD))
@@ -15,8 +14,8 @@ static func render(host: Node, story: VBoxContainer, actions: VBoxContainer) -> 
 		story.add_child(InnTheme.body(note))
 	var around: Array = data.get("around", [])
 	if not around.is_empty():
-		var box := InnTheme.vbox(6)
-		box.add_child(InnTheme.label("Who's around?", 20, InnTheme.GOLD))
+		var box := InnTheme.vbox(4)
+		box.add_child(InnTheme.label("Who's around?", 16, InnTheme.GOLD))
 		for line in around:
 			box.add_child(InnTheme.body(str(line)))
 		var panel := InnTheme.card()
@@ -49,8 +48,10 @@ static func _choices(host: Node, actions: VBoxContainer, listed: Array) -> void:
 static func _activities(host: Node, actions: VBoxContainer, listed: Array) -> void:
 	if listed.is_empty():
 		return
-	var box := InnTheme.vbox(8)
-	box.add_child(InnTheme.label("What you can do", 20, InnTheme.GOLD))
+	var box := HFlowContainer.new()
+	box.add_theme_constant_override("h_separation", 8)
+	box.add_theme_constant_override("v_separation", 8)
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var any := false
 	for activity_id in listed:
 		var spec := OpeningFlow.activity(str(activity_id))

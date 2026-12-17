@@ -349,25 +349,27 @@ func _fit_page(main: Control, size: Vector2) -> void:
 
 
 func _expect_on_screen(main: Control, snippets: Array, size: Vector2) -> void:
-	var scrolls := _scrolls(main)
-	_expect(scrolls.size() >= 2, "story and choices should be separate columns")
-	if scrolls.size() < 2:
+	var stage := main.find_child("SceneStage", true, false) as Control
+	var panel := main.find_child("DialoguePanel", true, false) as Control
+	var scroll := main.find_child("DialogueScroll", true, false) as ScrollContainer
+	_expect(stage != null and panel != null and scroll != null, "the scene and the bottom panel should both exist")
+	if stage == null or panel == null or scroll == null:
 		return
-	var story: ScrollContainer = scrolls[0]
-	var rail: ScrollContainer = scrolls[1]
-	_expect(rail.is_visible_in_tree() and rail.size.x >= 200 and rail.size.y >= 160, "choice column missing at %s (%.0f×%.0f)" % [size, rail.size.x, rail.size.y])
+	_expect(stage.size.y >= size.y * 0.25, "the scene should keep at least a quarter of the window at %s, got %.0f" % [size, stage.size.y])
+	_expect(panel.size.y <= size.y * 0.62, "the panel should not cover the scene at %s, got %.0f" % [size, panel.size.y])
+	_expect(panel.size.x >= size.x * 0.8, "the panel should span the width at %s, got %.0f" % [size, panel.size.x])
 	var wide := false
-	for label in _rich_labels(story):
+	for label in _rich_labels(scroll):
 		if label.is_visible_in_tree() and label.size.x >= 280:
 			wide = true
-	_expect(wide, "scene text should keep a readable width at %s" % size)
+	_expect(wide, "dialogue should keep a readable width at %s" % size)
 	for snippet in snippets:
 		var button := _button_containing(main, str(snippet))
 		if button == null:
 			_expect(false, "missing '%s' at %s" % [snippet, size])
 			continue
-		_expect(button.size.x >= 80 and button.size.y >= 32, "'%s' collapsed at %s" % [snippet, size])
-		_expect(_inside(button, rail), "'%s' sits outside the choice column at %s" % [snippet, size])
+		_expect(button.size.x >= 80 and button.size.y >= 28, "'%s' collapsed at %s" % [snippet, size])
+		_expect(_inside(button, scroll), "'%s' sits outside the bottom panel at %s" % [snippet, size])
 		_expect(_inside(button, main), "'%s' sits outside the page at %s" % [snippet, size])
 
 
@@ -409,15 +411,14 @@ func _button_containing(node: Node, snippet: String) -> Button:
 
 
 func _check_page_layout(main: Control) -> void:
-	var scroll := _find_class(main, "ScrollContainer") as ScrollContainer
-	var footer := _find_footer(main)
-	if scroll == null or footer == null:
-		_expect(false, "the page should have a scrolling body and a footer")
+	var scroll := main.find_child("DialogueScroll", true, false) as ScrollContainer
+	var stage := main.find_child("SceneStage", true, false) as Control
+	if scroll == null or stage == null:
+		_expect(false, "the page should keep a scene and a bottom panel")
 		return
-	var scroll_bottom := scroll.global_position.y + scroll.size.y
-	var footer_top := footer.global_position.y
-	_expect(scroll.size.y >= 160, "the scrolling area should keep a usable height, got %.0f" % scroll.size.y)
-	_expect(footer_top + 1.0 >= scroll_bottom, "the footer should sit below the scrolling page")
+	_expect(scroll.size.y >= 120, "the bottom panel should keep a usable height, got %.0f" % scroll.size.y)
+	_expect(stage.size.y >= 120, "the scene should stay visible above the panel, got %.0f" % stage.size.y)
+	_expect(stage.global_position.y + 1.0 < scroll.global_position.y, "the scene should sit above the dialogue")
 	var labels := ""
 	for button in _buttons(main):
 		labels += button.text + "\n"

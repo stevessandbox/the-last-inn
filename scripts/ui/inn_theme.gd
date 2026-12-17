@@ -33,16 +33,16 @@ static func button(text: String, align_left: bool = true) -> Button:
 	control.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	control.clip_text = false
 	control.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	control.custom_minimum_size = Vector2(0, 40)
+	control.custom_minimum_size = Vector2(0, 36)
 	control.add_theme_font_size_override("font_size", 16)
 	control.add_theme_color_override("font_color", CREAM)
 	control.add_theme_color_override("font_hover_color", CREAM)
 	control.add_theme_color_override("font_pressed_color", CREAM)
 	control.add_theme_color_override("font_disabled_color", FAINT)
-	control.add_theme_stylebox_override("normal", box(BUTTON, PANEL_BORDER))
-	control.add_theme_stylebox_override("hover", box(BUTTON_HOVER, BURGUNDY))
-	control.add_theme_stylebox_override("pressed", box(BUTTON_ON, BURGUNDY))
-	control.add_theme_stylebox_override("disabled", box(Color("171411"), Color("2c2724")))
+	control.add_theme_stylebox_override("normal", box(Color(0.11, 0.09, 0.08, 0.28), Color(0.76, 0.64, 0.42, 0.32), 3, 10))
+	control.add_theme_stylebox_override("hover", box(Color(0.16, 0.12, 0.11, 0.5), Color(BURGUNDY.r, BURGUNDY.g, BURGUNDY.b, 0.7), 3, 10))
+	control.add_theme_stylebox_override("pressed", box(Color(0.22, 0.12, 0.13, 0.62), Color(BURGUNDY.r, BURGUNDY.g, BURGUNDY.b, 0.85), 3, 10))
+	control.add_theme_stylebox_override("disabled", box(Color(0.08, 0.07, 0.06, 0.18), Color(0.25, 0.22, 0.2, 0.25), 3, 10))
 	control.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	return control
 
@@ -80,8 +80,21 @@ static func vbox(separation: int = 10) -> VBoxContainer:
 static func card() -> PanelContainer:
 	var panel := PanelContainer.new()
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	panel.add_theme_stylebox_override("panel", box(PANEL, PANEL_BORDER, 8, 12))
+	panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	return panel
+
+
+static func veil() -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.055, 0.047, 0.04, 0.84)
+	style.border_color = Color(0.76, 0.64, 0.42, 0.32)
+	style.border_width_top = 1
+	style.set_content_margin_all(0)
+	style.content_margin_left = 22
+	style.content_margin_right = 22
+	style.content_margin_top = 14
+	style.content_margin_bottom = 12
+	return style
 
 
 static func box(fill: Color, border: Color, radius: int = 4, margin: int = 12) -> StyleBoxFlat:
