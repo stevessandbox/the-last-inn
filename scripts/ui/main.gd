@@ -10,6 +10,7 @@ var _supplies: Label
 var _reputation: Label
 var _content: VBoxContainer
 var _margin: MarginContainer
+var _resources: HBoxContainer
 var _primary: Button
 var _save: Button
 var _load: Button
@@ -28,6 +29,19 @@ func _ready() -> void:
 func on_new_game() -> void:
 	GameManager.new_game()
 	_set_status("")
+
+
+func on_legacy_game() -> void:
+	GameManager.new_legacy_game()
+	_set_status("")
+
+
+func on_opening_choice(choice_id: String) -> void:
+	GameManager.choose_opening(choice_id)
+
+
+func on_opening_activity(activity_id: String) -> void:
+	GameManager.do_activity(activity_id)
 
 
 func on_advance() -> void:
@@ -97,13 +111,13 @@ func _build() -> void:
 	header.add_child(mark)
 	root.add_child(header)
 
-	var resources := HBoxContainer.new()
-	resources.add_theme_constant_override("separation", 8)
-	_gold = _pill(resources)
-	_food = _pill(resources)
-	_supplies = _pill(resources)
-	_reputation = _pill(resources)
-	root.add_child(resources)
+	_resources = HBoxContainer.new()
+	_resources.add_theme_constant_override("separation", 8)
+	_gold = _pill(_resources)
+	_food = _pill(_resources)
+	_supplies = _pill(_resources)
+	_reputation = _pill(_resources)
+	root.add_child(_resources)
 
 	var scroll := BoundedScroll.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -179,6 +193,8 @@ func _refresh_now() -> void:
 		child.queue_free()
 	PhaseView.render(self, _content)
 	var show_primary := GameManager.phase != GameManager.Phase.TITLE and GameManager.active_dialogue.is_empty()
+	if GameManager.mode == GameManager.Mode.OPENING:
+		show_primary = GameManager.clock_open and GameManager.phase != GameManager.Phase.TITLE
 	_primary.visible = show_primary
 	_primary.disabled = not GameManager.can_advance()
 	_primary.text = GameManager.primary_action_label()
@@ -189,6 +205,9 @@ func _refresh_now() -> void:
 func _refresh_resources() -> void:
 	if _gold == null:
 		return
+	var show_stores := GameManager.mode != GameManager.Mode.OPENING
+	if _resources != null:
+		_resources.visible = show_stores
 	_gold.text = "Gold  %d" % InnManager.gold
 	_food.text = "Food  %d" % InnManager.food
 	_supplies.text = "Supplies  %d" % InnManager.supplies

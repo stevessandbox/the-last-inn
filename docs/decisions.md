@@ -51,10 +51,11 @@ The cast in `data/characters.json`, the six events, and the dialogue beats are t
 
 ## Done in the prototype, still not the approved game
 
-- The heir premise is obsolete. The start screen now introduces a stranded adventurer, the innkeeper's shelter, other travellers, and a storm that is not explained. That copy is presentation for the approved premise. It is not a new scene from the first three days.
+- The heir premise is obsolete. A new game plays the snowstorm opening and the first three days from [FIRST_THREE_DAYS.md](FIRST_THREE_DAYS.md). The old week is still in the project, started only by `new_legacy_game()`, and it is not on the menu.
 - Characters keep independent routines. The player no longer assigns those jobs. The old consequences still happen because the characters do the work themselves.
 - Occupied people can be found and spoken to. The common room says when it is empty. Those sentences are prototype copy.
 - The test window is a larger windowed desktop size. It is not the commercial resolution.
+- Personality scores for curiosity, defiance, vulnerability, independence, and warmth start at zero. The eyes, Seren's hands, and the innkeeper's bargain are the only choices that move them in this opening. The choice flags are saved with the scores. They are not household trust, a person's trust, or romance. A muted line on the opening screens shows the numbers for development. A fuller profile is later work.
 
 ## Still contradicting the approved premise
 
@@ -71,7 +72,7 @@ Still ahead: the first three days, hour-based activities, personal histories, an
 
 1. Keep a seven-day prototype clock, or retune the length once the new arcs exist?
 2. The opening uses provisional hour budgets, and unused time is allowed. Still open from the activity proposal: whether the player sees the innkeeper's numbers, how responsibility is earned, and whether a day with no night scene skips that period.
-3. The opening blueprint includes the innkeeper, Seren, the stablehand, the cat, the merchant, Mirelle, a glimpse of Vesper, and the returning adventurers. Which of them enter the first implemented slice is still open. Nothing has been built from that blueprint.
+3. The first three days now include the innkeeper, Seren, the stablehand, the cat, the merchant, Mirelle, an unnamed glimpse, and the returning adventurers. Day 4 onward, and which of those people deepen after the opening, is still open.
 4. The personal histories and the storm's cause are still unresolved inside the narrative direction. Do not fill them in code or dialogue until they are decided. The same holds for the violet eyes, the locked room, the footsteps, and how Seren and the innkeeper came to know each other.
 5. Which art tools and licenses will be used, and what will the Steam AI disclosure say?
 6. Final romance illustrations remain later work, inside the non-explicit boundary.

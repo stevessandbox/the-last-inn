@@ -6,6 +6,7 @@ var _failed := false
 
 
 func _ready() -> void:
+	_test_new_opening()
 	_test_opening_and_shelter()
 	_test_security()
 	_test_routines()
@@ -24,7 +25,7 @@ func _ready() -> void:
 func _exercise_ui() -> void:
 	var main: Control = (load("res://scenes/main.tscn") as PackedScene).instantiate()
 	add_child(main)
-	main.on_new_game()
+	main.on_legacy_game()
 	await get_tree().process_frame
 	main.on_advance()
 	await get_tree().process_frame
@@ -54,8 +55,96 @@ func _exercise_ui() -> void:
 	main.queue_free()
 
 
-func _test_opening_and_shelter() -> void:
+func _test_new_opening() -> void:
 	GameManager.new_game()
+	_expect(GameManager.mode == GameManager.Mode.OPENING, "a new game should be the snowstorm opening")
+	_expect(GameManager.phase == GameManager.Phase.PROLOGUE, "the opening starts before the daily clock")
+	_expect(GameManager.beat == "prologue_snow", "the first beat is the snow")
+	_expect(not GameManager.can_advance(), "the prologue waits for a choice")
+	GameManager.choose_opening("walk")
+	GameManager.choose_opening("ask")
+	_expect(int(GameManager.personality["curiosity"]) == 1, "asking the eyes is curiosity")
+	_expect(int(GameManager.personality["defiance"]) == 0, "one choice should not fill the other traits")
+	_expect(bool(GameManager.flags.get("eyes_ask", false)), "the eyes choice is stored as a flag")
+	_expect(CharacterManager.get_stat("seren", "trust") == 8, "personality should not move Seren's trust")
+	var trust_before := CharacterManager.get_stat("seren", "trust")
+	GameManager.choose_opening("collapse")
+	_expect(GameManager.phase == GameManager.Phase.MORNING, "collapse wakes into day 1 morning")
+	_expect(GameManager.day == 1, "the wake is day 1")
+	GameManager.choose_opening("withdraw")
+	_expect(int(GameManager.personality["independence"]) == 1, "withdrawing the hands is independence")
+	_expect(int(GameManager.personality["curiosity"]) == 1, "earlier traits should remain")
+	GameManager.choose_opening("companions")
+	GameManager.choose_opening("onward")
+	GameManager.choose_opening("grateful")
+	_expect(int(GameManager.personality["warmth"]) == 1, "taking the bargain with thanks is warmth")
+	_expect(bool(GameManager.flags.get("told_companions", false)), "the missing companions are a separate telling")
+	GameManager.choose_opening("stay")
+	_expect(GameManager.clock_open, "the morning can end after the fireplace")
+	var gold_before := InnManager.gold
+	GameManager.advance()
+	_expect(GameManager.phase == GameManager.Phase.AFTERNOON, "day 1 afternoon is the short board")
+	_expect(GameManager.hours_left == 4, "day 1 afternoon has four hours")
+	GameManager.do_activity("chickens")
+	_expect(GameManager.hours_left == 3, "the chickens spend an hour")
+	_expect(not GameManager.done_activities.has("1:horses"), "the horse search is not a day 1 chore")
+	GameManager.advance()
+	_expect(GameManager.phase == GameManager.Phase.EVENING, "supper follows the afternoon")
+	GameManager.choose_opening("promise")
+	_expect(bool(GameManager.flags.get("promise_search", false)), "the search can be promised before it is possible")
+	GameManager.advance()
+	_expect(GameManager.day == 2 and GameManager.phase == GameManager.Phase.MORNING, "day 1 should sleep straight into the next morning")
+	_expect(InnManager.gold == gold_before, "the opening should not run the night ledger")
+	_expect(CharacterManager.get_stat("seren", "trust") == trust_before, "the opening should not retune relationship stats")
+	GameManager.advance()
+	GameManager.choose_opening("fire")
+	_expect(GameManager.hours_budget == 4, "Mirelle's afternoon still has hours after the greeting")
+	_expect(bool(GameManager.flags.get("mirelle_fire", false)), "offering the fire is remembered")
+	GameManager.advance()
+	GameManager.choose_opening("supper")
+	GameManager.advance()
+	_expect(GameManager.phase == GameManager.Phase.NIGHT and GameManager.beat == "day2_night", "day 2 night is the footsteps")
+	var night_text := "\n".join(OpeningFlow.visible_lines("day2_night"))
+	_expect(not night_text.to_lower().contains("vesper"), "the footsteps are not given a name")
+	_expect(night_text.contains("do not see who"), "the footsteps stay unidentified")
+	GameManager.choose_opening("listen")
+	_expect(bool(GameManager.flags.get("heard_footsteps", false)), "listening still counts as having heard them")
+	GameManager.advance()
+	_expect(GameManager.day == 3 and GameManager.phase == GameManager.Phase.MORNING, "morning follows the footsteps")
+	_expect(bool(GameManager.flags.get("yard_open", false)), "the yard can open on day 3 without becoming a day 1 errand")
+	GameManager.advance()
+	var glimpse := "\n".join(OpeningFlow.visible_lines("day3_afternoon"))
+	_expect(not glimpse.to_lower().contains("vesper"), "the first glimpse does not use a name")
+	_expect(not OpeningFlow.player_text().to_lower().contains("vesper"), "the opening script does not name her")
+	GameManager.do_activity("look_stranger")
+	_expect(bool(GameManager.flags.get("missed_stranger", false)), "failing to find them is temporary, and recorded")
+	GameManager.advance()
+	GameManager.choose_opening("sit")
+	GameManager.advance()
+	_expect(GameManager.beat == "day3_night", "the travellers arrive at night")
+	var trio := "\n".join(OpeningFlow.visible_lines("day3_night"))
+	_expect(trio.contains("not your companions"), "the travellers are not the missing party")
+	GameManager.choose_opening("ask_party")
+	var answer := "\n".join(OpeningFlow.visible_lines("day3_answer"))
+	_expect(answer.contains("Not that we could swear to"), "the companions are not confirmed or denied")
+	GameManager.choose_opening("end_night")
+	var saved_curiosity := int(GameManager.personality["curiosity"])
+	var error := SaveManager.save_game()
+	_expect(error == "", error)
+	GameManager.personality["curiosity"] = 0
+	GameManager.flags.erase("eyes_ask")
+	error = SaveManager.load_game()
+	_expect(error == "", error)
+	_expect(GameManager.mode == GameManager.Mode.OPENING, "load should restore the opening")
+	_expect(int(GameManager.personality["curiosity"]) == saved_curiosity, "load should restore trait scores")
+	_expect(bool(GameManager.flags.get("eyes_ask", false)), "load should restore the eyes choice")
+	_expect(InnManager.gold == gold_before, "load should not invent a ledger change")
+	GameManager.advance()
+	_expect(GameManager.phase == GameManager.Phase.EPILOGUE, "the opening ends after the third night")
+
+
+func _test_opening_and_shelter() -> void:
+	GameManager.new_legacy_game()
 	_expect(GameManager.phase == GameManager.Phase.MORNING, "new game should open on morning")
 	_expect(InnManager.gold == 46, "starting gold, got %d" % InnManager.gold)
 	_expect(CharacterManager.get_stat("seren", "trust") == 8, "Seren starting trust")
@@ -82,7 +171,7 @@ func _test_security() -> void:
 
 
 func _test_full_week() -> void:
-	GameManager.new_game()
+	GameManager.new_legacy_game()
 	var guard := 0
 	while GameManager.phase != GameManager.Phase.EPILOGUE and guard < 120:
 		guard += 1
@@ -133,7 +222,7 @@ func _test_full_week() -> void:
 
 
 func _test_routines() -> void:
-	GameManager.new_game()
+	GameManager.new_legacy_game()
 	_expect(not CharacterManager.is_on_routine("seren"), "morning should not start anyone's routine")
 	_expect(CharacterManager.in_common_room("mirelle"), "the morning common room should hold Mirelle")
 	_expect(PhaseView.common_room_notice() == "", "a populated common room should not use the quiet line")

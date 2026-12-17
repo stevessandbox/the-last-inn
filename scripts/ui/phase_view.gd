@@ -4,6 +4,9 @@ extends RefCounted
 
 
 static func render(host: Node, content: VBoxContainer) -> void:
+	if GameManager.mode == GameManager.Mode.OPENING and GameManager.phase != GameManager.Phase.TITLE:
+		OpeningView.render(host, content)
+		return
 	match GameManager.phase:
 		GameManager.Phase.TITLE:
 			_title(host, content)

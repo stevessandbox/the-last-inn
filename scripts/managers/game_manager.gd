@@ -4,12 +4,23 @@ extends Node
 
 signal state_changed
 
-enum Phase { TITLE, MORNING, AFTERNOON, EVENING, NIGHT, EPILOGUE }
+enum Phase { TITLE, MORNING, AFTERNOON, EVENING, NIGHT, EPILOGUE, PROLOGUE }
+enum Mode { LEGACY, OPENING }
+
+const TRAITS: PackedStringArray = ["curiosity", "defiance", "vulnerability", "independence", "warmth"]
 
 var phase: Phase = Phase.TITLE
+var mode: Mode = Mode.LEGACY
 var day: int = 1
 var campaign_days: int = 7
 var flags: Dictionary = {}
+var beat: String = ""
+var clock_open: bool = false
+var hours_left: int = 0
+var hours_budget: int = 0
+var personality: Dictionary = {}
+var activity_notes: PackedStringArray = []
+var done_activities: Array = []
 var seen_events: Array = []
 var seen_dialogues: Array = []
 var resolved_slots: Array = []
@@ -20,6 +31,20 @@ var last_report: Dictionary = {}
 
 
 func new_game() -> void:
+	_blank_campaign()
+	mode = Mode.OPENING
+	_reset_personality()
+	_enter_beat("prologue_snow")
+	_set_phase(Phase.PROLOGUE)
+
+
+func new_legacy_game() -> void:
+	_blank_campaign()
+	mode = Mode.LEGACY
+	_set_phase(Phase.MORNING)
+
+
+func _blank_campaign() -> void:
 	InnManager.reset_from_balance()
 	CharacterManager.reset()
 	day = 1
@@ -32,11 +57,26 @@ func new_game() -> void:
 	active_dialogue = {}
 	active_speaker = ""
 	last_report = {}
-	_set_phase(Phase.MORNING)
+	beat = ""
+	clock_open = false
+	hours_left = 0
+	hours_budget = 0
+	activity_notes = []
+	done_activities = []
+	_reset_personality()
+
+
+func _reset_personality() -> void:
+	personality = {}
+	for trait_name in TRAITS:
+		personality[trait_name] = 0
 
 
 func advance() -> void:
 	if not can_advance():
+		return
+	if mode == Mode.OPENING:
+		_advance_opening()
 		return
 	match phase:
 		Phase.MORNING:
@@ -64,6 +104,8 @@ func advance() -> void:
 func can_advance() -> bool:
 	if phase == Phase.TITLE:
 		return false
+	if mode == Mode.OPENING:
+		return clock_open and active_dialogue.is_empty()
 	if phase == Phase.EVENING and not pending_event.is_empty():
 		return false
 	if not active_dialogue.is_empty():
@@ -72,6 +114,8 @@ func can_advance() -> bool:
 
 
 func primary_action_label() -> String:
+	if mode == Mode.OPENING:
+		return _opening_primary_label()
 	match phase:
 		Phase.MORNING:
 			return "Open the doors"
@@ -155,6 +199,8 @@ func phase_name() -> String:
 	match phase:
 		Phase.TITLE:
 			return "title"
+		Phase.PROLOGUE:
+			return "prologue"
 		Phase.MORNING:
 			return "morning"
 		Phase.AFTERNOON:
@@ -183,6 +229,8 @@ func phase_title() -> String:
 			return "Night"
 		Phase.EPILOGUE:
 			return "Epilogue"
+		Phase.PROLOGUE:
+			return "The snow"
 		_:
 			return "The Last Inn"
 
@@ -190,12 +238,24 @@ func phase_title() -> String:
 func header_status() -> String:
 	if phase == Phase.TITLE:
 		return "A door in the storm"
+	if mode == Mode.OPENING and phase == Phase.PROLOGUE:
+		return "The snow"
+	if mode == Mode.OPENING and phase == Phase.EPILOGUE:
+		return "Three nights in"
 	if phase == Phase.EPILOGUE:
 		return "After %d nights" % day
 	return "Day %d   ·   %s" % [day, phase_title()]
 
 
 func epilogue_lines() -> PackedStringArray:
+	if mode == Mode.OPENING:
+		var opening: PackedStringArray = []
+		opening.append("Three nights in from the snow. Your companions are still missing.")
+		opening.append("The innkeeper still runs the house. You have a bed by the kitchen because you are willing to help, not because the inn is yours.")
+		opening.append("Whatever watched you in the storm has not explained itself. The footsteps have not acquired an owner. The locked door is still locked.")
+		opening.append("The three who came in from the road are not the people you lost. They could not swear they had seen them.")
+		opening.append("This is the start of the stay, not the end of it.")
+		return opening
 	var lines: PackedStringArray = []
 	lines.append("%d nights on the frontier. The door still opens." % campaign_days)
 	if InnManager.reputation >= 61:
@@ -241,6 +301,14 @@ func to_state() -> Dictionary:
 		"resources": InnManager.to_dict(),
 		"characters": CharacterManager.to_dict(),
 		"last_report": last_report.duplicate(true),
+		"mode": mode,
+		"beat": beat,
+		"clock_open": clock_open,
+		"hours_left": hours_left,
+		"hours_budget": hours_budget,
+		"personality": personality.duplicate(true),
+		"activity_notes": Array(activity_notes),
+		"done_activities": done_activities.duplicate(),
 	}
 
 
@@ -248,7 +316,7 @@ func apply_state(data: Dictionary) -> void:
 	day = maxi(1, int(data.get("day", 1)))
 	campaign_days = maxi(1, int(data.get("campaign_days", InnManager.campaign_days())))
 	var loaded_phase := int(data.get("phase", Phase.TITLE))
-	if loaded_phase < Phase.TITLE or loaded_phase > Phase.EPILOGUE:
+	if loaded_phase < Phase.TITLE or loaded_phase > Phase.PROLOGUE:
 		loaded_phase = Phase.TITLE
 	phase = loaded_phase as Phase
 	flags = {}
@@ -267,6 +335,21 @@ func apply_state(data: Dictionary) -> void:
 		CharacterManager.from_dict(characters)
 	var report: Variant = data.get("last_report", {})
 	last_report = report.duplicate(true) if typeof(report) == TYPE_DICTIONARY else {}
+	var loaded_mode := int(data.get("mode", Mode.LEGACY))
+	mode = Mode.OPENING if loaded_mode == Mode.OPENING else Mode.LEGACY
+	beat = str(data.get("beat", ""))
+	clock_open = bool(data.get("clock_open", false))
+	hours_left = int(data.get("hours_left", 0))
+	hours_budget = int(data.get("hours_budget", 0))
+	_reset_personality()
+	var saved_traits: Variant = data.get("personality", {})
+	if typeof(saved_traits) == TYPE_DICTIONARY:
+		for trait_name in TRAITS:
+			personality[trait_name] = maxi(0, int((saved_traits as Dictionary).get(trait_name, 0)))
+	activity_notes = PackedStringArray()
+	for line in _string_list(data.get("activity_notes", [])):
+		activity_notes.append(line)
+	done_activities = _string_list(data.get("done_activities", []))
 	active_dialogue = {}
 	active_speaker = ""
 	pending_event = {}
@@ -294,7 +377,7 @@ func _set_phase(next: Phase) -> void:
 	phase = next
 	active_dialogue = {}
 	active_speaker = ""
-	if next == Phase.AFTERNOON:
+	if mode == Mode.LEGACY and next == Phase.AFTERNOON:
 		CharacterManager.begin_routines()
 	_refresh_event()
 	state_changed.emit()
@@ -302,6 +385,8 @@ func _set_phase(next: Phase) -> void:
 
 func _refresh_event() -> void:
 	pending_event = {}
+	if mode == Mode.OPENING:
+		return
 	if phase != Phase.AFTERNOON and phase != Phase.EVENING:
 		return
 	if resolved_slots.has(_slot_key()):
@@ -333,6 +418,154 @@ func _bond_phrase(character_id: String) -> String:
 	if affection >= 12:
 		return "There is warmth there, carefully held."
 	return "What you are to each other is unfinished."
+
+
+func choose_opening(choice_id: String) -> void:
+	if mode != Mode.OPENING:
+		return
+	var chosen := OpeningFlow.choice(beat, choice_id)
+	if chosen.is_empty():
+		return
+	var traits: Dictionary = chosen.get("traits", {})
+	for trait_name in traits.keys():
+		var name := str(trait_name)
+		if not personality.has(name):
+			continue
+		personality[name] = int(personality[name]) + int(traits[trait_name])
+	var flag_id := str(chosen.get("flag", ""))
+	if flag_id != "":
+		flags[flag_id] = true
+	for extra in chosen.get("also", []):
+		flags[str(extra)] = true
+	var next := str(chosen.get("next", ""))
+	if next != "":
+		_enter_beat(next)
+	if bool(chosen.get("open_clock", false)):
+		_open_clock_from_beat()
+	var phase_label := str(chosen.get("phase", ""))
+	if phase_label != "":
+		_set_phase(_phase_from_name(phase_label))
+		return
+	state_changed.emit()
+
+
+func do_activity(activity_id: String) -> void:
+	if mode != Mode.OPENING or not clock_open:
+		return
+	var listed: Array = OpeningFlow.beat(beat).get("activities", [])
+	if not listed.has(activity_id):
+		return
+	var spec := OpeningFlow.activity(activity_id)
+	if spec.is_empty():
+		return
+	var requires := str(spec.get("requires", ""))
+	if requires != "" and not bool(flags.get(requires, false)):
+		return
+	var key := "%d:%s" % [day, activity_id]
+	if done_activities.has(key):
+		return
+	var cost := int(spec.get("hours", 0))
+	if cost > hours_left:
+		return
+	hours_left -= cost
+	done_activities.append(key)
+	var flag_id := str(spec.get("flag", ""))
+	if flag_id != "":
+		flags[flag_id] = true
+	activity_notes.append(str(spec.get("result", "")))
+	state_changed.emit()
+
+
+func trait_line() -> String:
+	var parts: PackedStringArray = []
+	for trait_name in TRAITS:
+		parts.append("%s %d" % [trait_name.capitalize(), int(personality.get(trait_name, 0))])
+	return "   ".join(parts)
+
+
+func _advance_opening() -> void:
+	match phase:
+		Phase.MORNING:
+			_enter_beat("day%d_afternoon" % day)
+			_set_phase(Phase.AFTERNOON)
+		Phase.AFTERNOON:
+			_enter_beat("day%d_evening" % day)
+			_set_phase(Phase.EVENING)
+		Phase.EVENING:
+			if day == 1:
+				day = 2
+				_enter_beat("day2_morning")
+				_set_phase(Phase.MORNING)
+			else:
+				_enter_beat("day%d_night" % day)
+				_set_phase(Phase.NIGHT)
+		Phase.NIGHT:
+			if day >= 3:
+				_set_phase(Phase.EPILOGUE)
+			else:
+				day += 1
+				_enter_beat("day%d_morning" % day)
+				_set_phase(Phase.MORNING)
+		Phase.EPILOGUE:
+			_set_phase(Phase.TITLE)
+		_:
+			pass
+
+
+func _enter_beat(id: String) -> void:
+	beat = id
+	var data := OpeningFlow.beat(id)
+	for flag_id in data.get("on_enter", []):
+		flags[str(flag_id)] = true
+	clock_open = bool(data.get("clock", false))
+	activity_notes = PackedStringArray()
+	var budget := int(data.get("hours", 0))
+	hours_budget = budget
+	hours_left = budget
+
+
+func _open_clock_from_beat() -> void:
+	clock_open = true
+	var data := OpeningFlow.beat(beat)
+	if hours_budget == 0 and int(data.get("hours", 0)) > 0:
+		hours_budget = int(data.get("hours", 0))
+		hours_left = hours_budget
+
+
+func _opening_primary_label() -> String:
+	match phase:
+		Phase.MORNING:
+			return "Into the afternoon"
+		Phase.AFTERNOON:
+			return "Into the evening"
+		Phase.EVENING:
+			if day == 1:
+				return "Sleep"
+			return "Stay for the night"
+		Phase.NIGHT:
+			if day >= 3:
+				return "Leave the night"
+			return "Morning"
+		Phase.EPILOGUE:
+			return "Return to the door"
+		_:
+			return "Continue"
+
+
+func _phase_from_name(label: String) -> Phase:
+	match label:
+		"morning":
+			return Phase.MORNING
+		"afternoon":
+			return Phase.AFTERNOON
+		"evening":
+			return Phase.EVENING
+		"night":
+			return Phase.NIGHT
+		"prologue":
+			return Phase.PROLOGUE
+		_:
+			return phase
 
 
 func _string_list(raw: Variant) -> Array:
